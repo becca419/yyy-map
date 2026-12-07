@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交大地景解碼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE: 給國中生的探勘任務，活潑但不幼稚，字少、按鈕大
+   IDEA: 一本「探勘護照」，每走完一站就蓋一枚朱紅印章
+   PICTURE: 首頁是手繪感的四站路線示意圖，站點即印章
+   COLOUR and TYPE: 白紙、墨黑、朱印紅主色、銅色輔助；思源宋體標題＋思源黑體內文
+   LAYOUT: 手機單欄，頂部固定導覽，每頁底部都有回任務總部 */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#15110f);--card:light-dark(#ffffff,#211b18);--ink:light-dark(#1d1a18,#f3ece6);--soft:light-dark(#5f5750,#b9aea5);--line:light-dark(#e6ddd3,#3a302a);--red:light-dark(#c8371f,#ff6a4d);--redbg:light-dark(#fbe9e4,#3a1d16);--bronze:light-dark(#9a6a2f,#d9a565)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.2;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,7vw,48px);font-weight:900}h2{font-size:clamp(24px,5vw,32px)}h3{font-size:19px}
+a{color:var(--red)}p{margin:.4em 0 .8em}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:14px;border:2px solid var(--red);background:var(--red);color:#fff;font:700 17px/1.3 inherit;text-decoration:none;cursor:pointer;width:100%;text-align:center}
+.btn.ghost{background:transparent;color:var(--red)}.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.btn:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.small{font-size:13px;color:var(--soft)}
+.view{display:none;padding-bottom:48px}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{font:900 18px "Noto Serif TC",serif;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px;flex:none}
+.seal{width:28px;height:28px;border-radius:7px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:14px}
+.nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.nav a{flex:none;padding:8px 10px;border-radius:10px;color:var(--soft);text-decoration:none;font-size:15px;min-height:40px;display:flex;align-items:center}
+.nav a.cur{color:var(--red);background:var(--redbg);font-weight:700}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><span class="seal">楊</span>交大地景解碼</a>
+  <nav class="nav" aria-label="主選單">
+    <a href="#home">任務總部</a><a href="#about">認識楊英風</a><a href="#explore">延伸探索</a><a href="#wall">總結</a><a href="#teacher">教師專區</a>
+  </nav>
+</div></header>
+
+<!-- 任務總部 -->
+<style>
+.hero{background:var(--red);color:#fff;padding:28px 0 0}
+.hero h1{color:#fff}.hero p{color:#ffe9e3;max-width:34em}
+.who{display:inline-flex;gap:8px;align-items:center;background:rgba(0,0,0,.18);padding:6px 12px;border-radius:99px;font-size:14px;margin-bottom:12px}
+.mapfig{position:relative;margin-top:18px;background:var(--card);border-radius:22px 22px 0 0;padding:10px 6px 0}
+.mapbox{border-radius:16px;overflow:hidden;border:1px solid var(--line);--m-ground:light-dark(#f7f2eb,#211a16);--m-bld:light-dark(#e6ddd2,#352b24);--m-lib:light-dark(#f1dcc0,#4a3524);--m-road:light-dark(#ffffff,#2d2520);--m-edge:light-dark(#ddd2c5,#40352d);--m-water:light-dark(#c9e2ea,#1d3a45);--m-green:light-dark(#dde8d0,#26331f);--m-txt:light-dark(#7a6e64,#a89b90)}
+.mapbox svg{display:block;width:100%;height:auto}
+#leaf{display:none;height:min(62vh,440px);border-radius:16px;border:1px solid var(--line);z-index:0}
+.real #leaf{display:block}.real .mapbox{display:none}
+.lp{width:32px;height:32px;border-radius:50%;background:#fff;border:2.5px dashed #c8371f;color:#c8371f;display:grid;place-items:center;font:900 15px "Noto Serif TC",serif;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.lp.done{background:#c8371f;color:#fff;border-style:solid}
+.lp.ext{width:16px;height:16px;border:2px solid #fff;background:#9a6a2f}
+.me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35)}
+.leaflet-tooltip.tt{font:700 13px "Noto Sans TC",sans-serif;padding:2px 6px}
+.gps{display:none;gap:8px;margin-top:10px;align-items:center}.real .gps{display:flex}
+.gps .btn{width:auto;min-height:44px;font-size:15px;padding:8px 14px;flex:none}
+#gpsmsg{font-size:14px;color:var(--ink)}
+.mapbox .lbl{font:500 19px "Noto Sans TC",sans-serif;fill:var(--m-txt)}
+.mapbox .stn{font:700 24px "Noto Serif TC",serif;fill:var(--ink);paint-order:stroke;stroke:var(--m-ground);stroke-width:6px;stroke-linejoin:round}
+.mapbox a:focus-visible circle{stroke:var(--bronze);stroke-width:5}
+.legend{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 8px 14px;font-size:14px;color:var(--ink)}
+.legend b{color:var(--red);margin-right:4px}
+.stations{display:grid;gap:12px;margin-top:18px}
+.st{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;color:var(--ink);text-decoration:none;min-height:80px}
+.st .no{width:56px;height:56px;border-radius:50%;border:2.5px dashed var(--red);display:grid;place-items:center;font:900 22px "Noto Serif TC",serif;color:var(--red)}
+.st.done .no{background:var(--red);color:#fff;border-style:solid}
+.st b{font:700 19px "Noto Serif TC",serif;display:block}.st span{font-size:14px;color:var(--soft)}
+.st i{font-style:normal;color:var(--red);font-weight:700;white-space:nowrap}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+</style>
+<section class="view" id="v-home">
+  <div class="hero"><div class="wrap">
+    <div class="who" id="who">尚未報到的探勘員</div>
+    <h1>交大地景解碼</h1>
+    <p>楊英風把四件雕塑藏在交大校園裡。拿著這本探勘護照，找到它們、仔細看、拍下證據，每完成一站就蓋一枚印章。</p>
+    <div class="mapfig" id="mapfig">
+      <div id="leaf" aria-label="交大校園真實地圖"></div>
+      <div class="mapbox"><svg viewBox="170 70 560 410" role="img" aria-label="交大校園地圖：緣慧潤生、鳳凰來儀、正氣、海鷗四站的位置">
+        <rect x="170" y="70" width="560" height="410" fill="var(--m-ground)"/>
+        <rect x="186" y="440" width="120" height="50" rx="12" fill="var(--m-green)"/>
+        <ellipse cx="676" cy="258" rx="11" ry="17" fill="var(--m-water)"/>
+        <g fill="var(--m-bld)">
+          <rect x="198" y="122" width="128" height="134" rx="8"/><rect x="296" y="336" width="164" height="124" rx="8"/>
+          <rect x="545" y="94" width="92" height="46" rx="8"/><rect x="520" y="446" width="112" height="50" rx="8"/>
+          <rect x="652" y="160" width="90" height="58" rx="8"/><rect x="644" y="298" width="96" height="84" rx="8"/>
+          <rect x="350" y="214" width="96" height="70" rx="8"/>
+        </g>
+        <rect x="502" y="224" width="98" height="172" rx="8" fill="var(--m-lib)"/>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <g stroke="var(--m-edge)" stroke-width="16"><path id="rd" d="M170 88C300 96 450 108 520 102S590 70 610 76M170 312H494M330 190H494M182 70V480M282 312V480M494 100V480M612 100C600 180 640 220 622 300S604 420 640 480M494 410H730M622 240H730M494 160H612"/></g>
+          <use href="#rd" stroke="var(--m-road)" stroke-width="11"/>
+        </g>
+                <text class="lbl" x="262" y="195" text-anchor="middle">工程四館</text>
+        <text class="lbl" x="378" y="404" text-anchor="middle">工程五館</text>
+        <text class="lbl" x="591" y="124" text-anchor="middle">人社一館</text>
+        <text class="lbl" x="551" y="384" text-anchor="middle">浩然圖書館</text>
+        <text class="lbl" x="576" y="476" text-anchor="middle">管理二館</text>
+        <g transform="translate(700 104)"><path d="M0 -22L8 2L0 -4L-8 2Z" fill="var(--m-txt)"/><text x="0" y="22" text-anchor="middle" class="lbl" style="font-size:16px">北</text></g>
+        <g id="stampg"></g>
+      </svg></div>
+      <div class="gps"><button class="btn" type="button" id="locate">顯示我的位置</button><span id="gpsmsg">按下後允許定位，地圖會顯示你在哪裡。</span></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <p class="small" style="margin-top:10px">紅色印章是四站任務，銅色小點是延伸探索的作品。點印章可直接進入該站。</p>
+    <div class="row2">
+      <a class="btn" href="#checkin">探勘員報到</a>
+      <a class="btn ghost" id="maplink" href="#">開啟 Google 地圖導航</a>
+    </div>
+    <h2 style="margin-top:28px">四站任務</h2>
+    <p class="small">全程約 45 分鐘，3–4 人一組。各組可以從任何一站開始，順序自己決定，四站都蓋到章就完成。每站都做三件事：觀察、拍攝、換位思考。</p>
+    <div class="stations" id="stlist"></div>
+  </div>
+</section>
+
+<!-- 報到 -->
+<style>
+label{display:block;font-weight:700;margin:14px 0 6px}
+select,input{width:100%;min-height:48px;font:16px inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:8px}
+.role{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.role b{display:block;font-family:"Noto Serif TC",serif}
+</style>
+<section class="view" id="v-checkin"><div class="wrap">
+  <h1 style="margin-top:28px">探勘員報到</h1>
+  <p>只要填班級、座號和組別，不用寫名字。資料只存在這支手機上，用來在每一站提醒你輪到什麼角色。</p>
+  <form id="ckform" class="card">
+    <label for="ck-class">班級</label><input id="ck-class" placeholder="例如 803" autocomplete="off" required>
+    <label for="ck-seat">座號</label><input id="ck-seat" inputmode="numeric" placeholder="例如 12" autocomplete="off" required>
+    <label for="ck-group">組別</label>
+    <select id="ck-group"><option>第 1 組</option><option>第 2 組</option><option>第 3 組</option><option>第 4 組</option><option>第 5 組</option><option>第 6 組</option><option>第 7 組</option><option>第 8 組</option></select>
+    <label for="ck-role">出發第一站時的角色（之後每到一站自動輪替）</label>
+    <select id="ck-role"><option value="0">導航員</option><option value="1">攝影師</option><option value="2">記錄員</option><option value="3">發言人</option></select>
+    <div style="margin-top:18px"><button class="btn" type="submit">完成報到</button></div>
+  </form>
+  <h3>四種角色</h3>
+  <div class="roles">
+    <div class="role"><b>導航員</b><span class="small">看地圖帶路，確認找對作品</span></div>
+    <div class="role"><b>攝影師</b><span class="small">負責本站的拍攝任務</span></div>
+    <div class="role"><b>記錄員</b><span class="small">把全組的觀察寫進表單</span></div>
+    <div class="role"><b>發言人</b><span class="small">整合大家的想法，回教室分享</span></div>
+  </div>
+  <p style="margin-top:18px"><a class="btn ghost" id="ckformlink" href="#">填寫老師的報到表單</a></p>
+</div></section>
+
+<!-- 單站任務（由程式填入） -->
+<style>
+.sthead{background:var(--redbg);padding:24px 0 18px;border-bottom:1px solid var(--line)}
+.kicker{color:var(--red);font-weight:700;font-size:15px}
+.place{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.task{position:relative;padding-left:56px}
+.task .tn{position:absolute;left:16px;top:18px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{min-height:48px;text-align:left;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px inherit;cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--redbg);font-weight:700}
+.fb{margin-top:10px;padding:12px;border-radius:12px;background:var(--redbg);display:none}
+.fb.on{display:block}
+details{border:1.5px dashed var(--bronze);border-radius:14px;padding:4px 14px;margin:14px 0}
+summary{cursor:pointer;font-weight:700;color:var(--bronze);min-height:44px;display:flex;align-items:center}
+.myrole{border-left:4px solid var(--bronze);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:14px 0}
+.stack-btn{display:grid;gap:10px;margin-top:18px}
+</style>
+<section class="view" id="v-station"><div id="stbody"></div></section>
+
+<!-- 認識楊英風 -->
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:16px 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.fact b{display:block;font:900 clamp(28px,6vw,36px) "Noto Serif TC",serif;color:var(--red);white-space:nowrap}
+</style>
+<section class="view" id="v-about"><div class="wrap">
+  <h1 style="margin-top:28px">認識楊英風</h1>
+  <p>楊英風（1926–1997）是臺灣很早開始做公共藝術的藝術家。他不只做雕塑，也畫畫、做設計、規劃景觀、拍照。他常說作品要和所在的環境「對話」，所以看他的作品，一定要連旁邊的樹、水、建築一起看。</p>
+  <div class="facts">
+    <div class="fact"><b>60+ 年</b><span class="small">持續創作的時間</span></div>
+    <div class="fact"><b>2,554 件</b><span class="small">留下的作品數量</span></div>
+    <div class="fact"><b>14 件</b><span class="small">交大獲贈、散布校園的作品</span></div>
+  </div>
+  <div class="card">
+    <h3>他最有名的一隻鳳凰</h3>
+    <p>1970 年日本大阪萬國博覽會，中華民國館前立著一座高 7 公尺、寬 9 公尺的《鳳凰來儀》，背後是建築師貝聿銘設計的展館。今天你在交大也會遇見鳳凰，比比看它和你想像中的鳳凰哪裡不一樣。</p>
+  </div>
+  <div class="row2">
+    <a class="btn ghost" href="https://www.yuyuyang.com.tw/yuyuyang.php">楊英風官方網站</a>
+    <a class="btn ghost" href="https://artouch.com/art-exhibition/content-143862.html">鳳凰來儀的故事</a>
+  </div>
+  <p style="margin-top:18px"><a class="btn" href="#home">回任務總部</a></p>
+</div></section>
+
+<!-- 延伸探索 -->
+<style>.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:12px 0}.works span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700}.works span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bronze);margin-right:8px}</style>
+<section class="view" id="v-explore"><div class="wrap">
+  <h1 style="margin-top:28px">延伸探索：其他八件作品</h1>
+  <p>交大共有 14 件楊英風的作品，其中 12 件放在校園裡，今天的任務走了 4 件。提早完成的組別，可以在地圖上找一個銅色小點，用下面三個問題自己分析看看。</p>
+  <div class="works"><span>明月</span><span>水袖</span><span>茁生</span><span>鳳凌霄漢</span><span>南山晨曦</span><span>夢之塔</span><span>龍賦</span><span>祥龍獻瑞</span></div>
+  <p class="small">另外兩件《風調雨順》與《龍嘯太虛》為典藏品，不對外開放。</p>
+  <div class="card">
+    <h3>三個問題，帶著走</h3>
+    <ol><li><b>材質</b>：它是用什麼做的？摸起來、看起來給你什麼感覺？</li><li><b>形狀</b>：它像什麼？是具體的東西，還是一種感覺？</li><li><b>場域</b>：它為什麼放在這裡？換個地方會不一樣嗎？</li></ol>
+  </div>
+  <a class="btn ghost" href="https://museum.lib.nycu.edu.tw/?page_id=103">交大博物館：作品介紹</a>
+  <p style="margin-top:12px"><a class="btn" href="#home">回任務總部</a></p>
+</div></section>
+
+<!-- 總結 -->
+<style>
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.stamp{aspect-ratio:1;border-radius:50%;border:2.5px dashed var(--red);display:grid;place-items:center;text-align:center;font:700 14px/1.2 "Noto Serif TC",serif;color:var(--red);padding:6px}
+.stamp.done{background:var(--red);color:#fff;border-style:solid;transform:rotate(-8deg)}
+.cert{display:none;text-align:center;border:3px double var(--red);border-radius:18px;padding:22px;margin:16px 0}.cert.on{display:block}
+</style>
+<section class="view" id="v-wall"><div class="wrap">
+  <h1 style="margin-top:28px">總結：你的探勘護照</h1>
+  <div class="stamps" id="stamps"></div>
+  <div class="cert" id="cert"><h2>探勘完成</h2><p id="certwho"></p><p>你已經解開交大四處地景的密碼。</p></div>
+  <div class="card">
+    <h3>最後反思（回教室後寫）</h3>
+    <ol><li>四件作品裡，哪一件最「離不開」它所在的地方？為什麼？</li><li>今天之前你經過這些雕塑時，有注意過它們嗎？現在看它們有什麼不同？</li><li>如果請你在自己的學校放一件作品，你會放在哪裡、做成什麼樣子？</li></ol>
+  </div>
+  <div class="card">
+    <h3>成果牆</h3>
+    <p>每組選出一張最滿意的照片，配一句話放上成果牆，再到其他組的作品下留一個問題。</p>
+    <a class="btn" id="walllink" href="#">前往成果牆</a>
+  </div>
+  <button class="btn ghost" type="button" id="reset">清除這支手機上的進度</button>
+</div></section>
+
+<!-- 教師專區 -->
+<style>
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl time{font-weight:700;color:var(--red);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}th{font-family:"Noto Serif TC",serif}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;font-weight:700}}
+</style>
+<section class="view" id="v-teacher"><div class="wrap">
+  <h1 style="margin-top:28px">教師專區</h1>
+  <p>適用國中七至九年級，視覺藝術課或校外教學。一個班分 3–4 人一組，全程約 75 分鐘。</p>
+  <div class="card"><h3>教學流程</h3><ul class="tl">
+    <li><time>0–10 分</time><span>浩然圖書館前集合、分組、完成報到，說明四種角色</span></li>
+    <li><time>10–55 分</time><span>四站任務，各組從不同站出發、順序自選，避免擠在同一處；每站約 10 分鐘，角色每站輪替。《鳳凰來儀》在浩然圖書館內，請事先向圖書館確認團體入館與拍照規定</span></li>
+    <li><time>55–60 分</time><span>回程，提早完成的組別做延伸探索</span></li>
+    <li><time>60–75 分</time><span>回教室：成果牆互評、最後反思、後測</span></li>
+  </ul></div>
+  <div class="card"><h3>評分規準（第一層：作品）</h3>
+  <table class="stack"><thead><tr><th>面向</th><th>待加強</th><th>達成</th><th>優秀</th></tr></thead><tbody>
+    <tr><td>觀察具體度</td><td>只寫「很漂亮」</td><td>說出材質或形狀</td><td>指出細節並說明感受</td></tr>
+    <tr><td>拍攝視角</td><td>只拍全景</td><td>符合任務的特寫</td><td>有創意且說得出理由</td></tr>
+    <tr><td>場域連結</td><td>沒提到環境</td><td>提到周圍環境</td><td>解釋作品與場域的關係</td></tr>
+  </tbody></table></div>
+  <div class="card"><h3>三層評估</h3><ol>
+    <li><b>作品</b>：各站表單的照片與作答，用上方規準評分。</li>
+    <li><b>歷程</b>：表單時間戳、是否使用觀察線索、記錄員寫下的小組討論。</li>
+    <li><b>遷移</b>：前測與後測給一件學生沒去過的公共藝術照片，請他們用「材質、形狀、場域」分析；1–2 週後再測一次。</li>
+  </ol></div>
+  <div class="card"><h3>上線前要設定</h3><ol>
+    <li>為報到與四站各建一份 Google 表單，開啟「檔案上傳」，只收班級座號與組別。</li>
+    <li>把表單連結貼進網頁程式碼最下方的 <code>LINKS</code> 設定。</li>
+    <li>建立一面 Padlet 成果牆，連結同樣貼進設定。</li>
+    <li>確認學生的上網方式：學生多半沒有 eduroam 帳號，請改用行動網路或每組開熱點。</li>
+  </ol></div>
+</div></section>
+
+<style>
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .3s;z-index:9;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ===== 設定：把 Google 表單與成果牆的連結貼在這裡 ===== */
+const LINKS = {
+  map: 'https://www.google.com/maps/d/viewer?mid=1cP7mJgRmMe6arXUcTWNBlhFelCPNjYY',
+  checkin: '', s1: '', s2: '', s3: '', s4: '', wall: ''
+};
+const ROLES = ['導航員','攝影師','記錄員','發言人'];
+const ST = [
+ {id:'s1',name:'緣慧潤生',place:'浩然圖書館前廣場',note:'最好找的一站',
+  intro:'請先不要急著拍照。繞著作品走一圈，聽聽周圍的聲音，仔細看它的形狀與材質。',
+  quiz:{q:'這件作品的中心造型和圓滑的線條，最讓你聯想到自然界的什麼？',opts:['一顆準備發芽的種子','一滴剛落下的水滴','一隻注視著校園的眼睛','互相環抱的太極圖案','都不像，我覺得像別的東西'],fb:'沒有標準答案。重要的是說得出「為什麼」：是哪一條線、哪一個弧度讓你這樣想？把理由寫進表單。'},
+  photo:{t:'攝影師之眼：捕捉水與作品的對話',d:'找一個特別的視角，拍一張「水流經過作品表面」的局部特寫，不要拍全景。',tip:'蹲低一點，或找水面剛好映出樹木和天空的角度。'},
+  think:{q:'如果你是楊英風，為什麼要在「圖書館」前面，放一件有流水、外型圓潤的作品？你希望走進圖書館的人有什麼感受？',hint:'先想想圖書館通常給人什麼感覺，再想這件作品的聲音和形狀，能帶來什麼改變。'},
+  clue:'圖書館是安靜、裝滿知識的地方。流水的聲音和圓潤的外型，可能想讓人在進門前先慢下來、放鬆心情。'},
+ {id:'s2',name:'鳳凰來儀',place:'浩然圖書館內',note:'室內站：小聲討論、拍照不開閃光燈',draft:true,
+  intro:'鳳凰是傳說中的神鳥。進到圖書館後請放低音量，先站遠一點看整體，再慢慢走近看細節。',
+  quiz:{q:'站在正面看，你覺得作品的哪個部分最像鳳凰？',opts:['頭和嘴','張開的翅膀','長長的尾羽','整體像一團往上飛的氣流','看不出來像鳳凰'],fb:'楊英風常把具體的動物簡化成線條與曲面。看不出來也沒關係，試著說說它「動起來」的方向。'},
+  photo:{t:'起飛的瞬間',d:'繞作品走一圈，找出「最像鳳凰準備起飛」的角度拍下來，並在表單用一句話形容那個動感。',tip:'試試從低處往上拍，或找室內燈光在作品上留下的亮面與陰影。記得關掉閃光燈。'},
+  think:{q:'鳳凰在傳統文化裡代表吉祥。為什麼要把一隻鳳凰放在圖書館「裡面」，而不是戶外廣場？放在室內和室外，看起來會有什麼不同？',hint:'想想在圖書館裡讀書的人，和鳳凰「飛起來」之間可能有什麼關係；也比較一下室內的燈光和戶外的天空。'},
+  clue:'「鳳凰來儀」出自古書《尚書》，形容鳳凰飛來、姿態美好，象徵好事將要發生。'},
+ {id:'s3',name:'正氣',place:'浩然圖書館東側',note:'仔細看作品的表面',draft:true,
+  intro:'這件作品的名字是兩個字的抽象概念。先猜猜看「正氣」要怎麼做成雕塑，再走近觀察。',
+  quiz:{q:'看著這件作品，哪個詞最接近你的第一印象？',opts:['穩重','銳利','光亮','安靜','有力量'],fb:'把你選的詞和作品的某個特徵連起來：是它的高度、線條，還是表面的光澤，讓你有這種感覺？'},
+  photo:{t:'作品裡的我和校園',d:'仔細看作品的表面，能看到自己、天空或校園嗎？拍一張讓作品和周圍環境同時出現的照片。',tip:'換幾個位置站站看，畫面會跟著你移動而改變。'},
+  think:{q:'「正氣」是看不見的東西。如果你是創作者，你會用什麼形狀、什麼材質來表現它？和眼前的作品比較看看。',hint:'想想一個「有正氣」的人站著、說話時是什麼樣子。'},
+  clue:'看不見的概念很難做成雕塑，藝術家通常會用線條的方向、比例和材質給人的感覺來表達。'},
+ {id:'s4',name:'海鷗',place:'工程四館與工程五館之間',note:'記得先閉眼聽 30 秒',draft:true,
+  intro:'先放下手機，閉上眼睛，聽 30 秒周圍的聲音，再睜開眼睛看這件作品。',
+  quiz:{q:'剛剛閉眼的 30 秒，你聽到最多的是什麼聲音？',opts:['風聲和樹葉','鳥叫','人說話或走路的聲音','機車或汽車','冷氣、機器的嗡嗡聲'],fb:'海鷗通常和海浪聲連在一起，但這裡聽到的卻是校園的聲音。作品周圍的聲音，會改變你看它的感覺。'},
+  photo:{t:'讓海鷗飛起來',d:'找一個角度，讓海鷗和天空或周圍的建築同框，拍出它好像正在飛的感覺。',tip:'蹲低往上拍，讓天空佔畫面的一大半。'},
+  think:{q:'海鷗平常生活在海邊，為什麼楊英風的海鷗會出現在工學院的大樓之間？如果把它放到海邊，看起來會有什麼不同？',hint:'想想在這些大樓裡上課、做研究的人，海鷗飛翔可能代表什麼願望。'},
+  clue:'公共藝術常常是為一個地方而做。即使不在海邊，海鷗也能用「飛翔、遠行」的意象，和這裡的人對話。'}
+];
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = {done:[], who:null};
+try { state = Object.assign(state, JSON.parse(localStorage.getItem('nycu-yyy') || '{}')); } catch(e) {}
+const save = () => { try { localStorage.setItem('nycu-yyy', JSON.stringify(state)); } catch(e) {} };
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); };
+const setLink = (el, url, off) => { if (url) { el.href = url; el.removeAttribute('aria-disabled'); } else { el.href = '#'; el.setAttribute('aria-disabled','true'); if (off) el.textContent = off; } };
+
+/* 地圖上四站的位置與站名方向；站點對錯時只要改這裡 */
+const PINS = {s1:[420,312,'below'], s2:[510,302,'above'], s3:[618,275,'right'], s4:[282,312,'below']};
+function drawMap() {
+  $('#stampg').innerHTML = ST.map((s, i) => { const [x, y, side] = PINS[s.id], d = state.done.includes(s.id);
+    const lx = side === 'right' ? x + 30 : x, ly = side === 'right' ? y + 8 : side === 'above' ? y - 34 : y + 50;
+    return `<a href="#${s.id}" aria-label="第 ${i + 1} 站《${s.name}》${d ? '，已蓋章' : ''}"><g transform="rotate(${d ? -10 : 0} ${x} ${y})"><circle cx="${x}" cy="${y}" r="22" fill="${d ? 'var(--red)' : 'var(--card)'}" stroke="var(--red)" stroke-width="3" ${d ? '' : 'stroke-dasharray="5 4"'}/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="900" font-family="Noto Serif TC,serif" fill="${d ? '#fff' : 'var(--red)'}">${d ? '✓' : i + 1}</text></g><text class="stn" x="${lx}" y="${ly}" text-anchor="${side === 'right' ? 'start' : 'middle'}">${s.name}</text></a>`; }).join('');
+  $('#legend').innerHTML = ST.map((s, i) => `<span><b>${i + 1}</b>${s.name}・${state.done.includes(s.id) ? '已蓋章' : s.place}</span>`).join('');
+}
+/* 12 件作品的經緯度（取自 Google 我的地圖） */
+const LL = {s1:[24.7864613,120.9977321], s2:[24.786489,120.9982192], s3:[24.7866411,120.9988334], s4:[24.7864456,120.9969872]};
+const EXTRA = [['明月',24.7867879,120.9988205],['水袖',24.7867683,120.9976755],['茁生',24.7858784,120.998103],['鳳凌霄漢',24.7865205,120.9958594],['南山晨曦',24.7869362,120.9981193],['夢之塔',24.7869755,120.9981242],['龍賦',24.7885185,120.9968072],['祥龍獻瑞',24.7865671,121.0003466]];
+let map = null, marks = {}, me = null, acc = null;
+function initLeaflet() {
+  if (!window.L || map) return;
+  document.getElementById('mapfig').classList.add('real');
+  map = L.map('leaf', {scrollWheelZoom: false, zoomControl: true});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap'}).addTo(map);
+  const all = [...Object.values(LL), ...EXTRA.map(e => [e[1], e[2]])];
+  map.fitBounds(all, {padding: [24, 24]});
+  EXTRA.forEach(([n, a, b]) => L.marker([a, b], {icon: L.divIcon({className: '', html: '<div class="lp ext"></div>', iconSize: [16, 16]})}).addTo(map).bindPopup(`<b>${esc(n)}</b><br>延伸探索作品<br><a href="#explore">用三個問題分析它</a>`));
+  ST.forEach((s, i) => { marks[s.id] = L.marker(LL[s.id], {icon: coreIcon(s, i)}).addTo(map).bindTooltip(s.name, s.id === 's3' ? {permanent: true, direction: 'right', offset: [16, 0], className: 'tt'} : {permanent: true, direction: 'top', offset: [0, -16], className: 'tt'}).on('click', () => { location.hash = s.id; }); });
+}
+function coreIcon(s, i) { const d = state.done.includes(s.id); return L.divIcon({className: '', html: `<div class="lp${d ? ' done' : ''}">${d ? '✓' : i + 1}</div>`, iconSize: [32, 32]}); }
+function tryRealMap() {
+  const t = new Image();
+  t.onload = () => { const go = () => { if (window.L) initLeaflet(); else setTimeout(go, 300); }; go(); };
+  t.src = 'https://tile.openstreetmap.org/16/54795/28109.png';
+}
+$('#locate').addEventListener('click', () => {
+  const msg = $('#gpsmsg');
+  if (!navigator.geolocation) { msg.textContent = '這支手機的瀏覽器不支援定位。'; return; }
+  msg.textContent = '定位中…';
+  navigator.geolocation.watchPosition(p => {
+    const ll = [p.coords.latitude, p.coords.longitude];
+    if (!me) { me = L.marker(ll, {icon: L.divIcon({className: '', html: '<div class="me"></div>', iconSize: [16, 16]})}).addTo(map); acc = L.circle(ll, {radius: p.coords.accuracy, color: '#1a73e8', weight: 1, fillOpacity: .1}).addTo(map); map.setView(ll, 18); }
+    else { me.setLatLng(ll); acc.setLatLng(ll).setRadius(p.coords.accuracy); }
+    const left = ST.filter(s => !state.done.includes(s.id));
+    if (!left.length) { msg.textContent = '四站都蓋章了，去總結頁看看你的護照！'; return; }
+    const near = left.map(s => [s, map.distance(ll, LL[s.id])]).sort((a, b) => a[1] - b[1])[0];
+    msg.textContent = near[1] < 25 ? `你應該就在《${near[0].name}》附近，找找看！` : `離你最近的未完成站：《${near[0].name}》，約 ${Math.round(near[1])} 公尺`;
+  }, () => { msg.textContent = '無法取得位置，請確認已允許定位，或改開 Google 地圖導航。'; }, {enableHighAccuracy: true, maximumAge: 5000});
+});
+function renderHome() {
+  $('#who').textContent = state.who ? `探勘員 ${state.who.cls} 班 ${state.who.seat} 號・${state.who.group}` : '尚未報到的探勘員';
+  $('#stlist').innerHTML = ST.map((s, i) => { const d = state.done.includes(s.id);
+    return `<a class="st${d ? ' done' : ''}" href="#${s.id}"><span class="no">${d ? '✓' : i + 1}</span><span><b>${s.name}</b><span>${s.place}</span></span><i>${d ? '已蓋章' : '出發'}</i></a>`; }).join('');
+  drawMap();
+  if (map) { ST.forEach((s, i) => marks[s.id].setIcon(coreIcon(s, i))); setTimeout(() => map.invalidateSize(), 50); }
+}
+function renderStation(i) {
+  const s = ST[i], n = i + 1;
+  const k = state.done.includes(s.id) ? state.done.indexOf(s.id) : state.done.length;
+  const role = state.who ? ROLES[(Number(state.who.role) + k) % 4] : null;
+  const left = ST.filter(x => x.id !== s.id && !state.done.includes(x.id));
+  $('#stbody').innerHTML = `
+  <div class="sthead"><div class="wrap"><div class="kicker">站點 ${n}・已蓋章 ${state.done.length} / 4</div><h1>《${s.name}》</h1>
+    <div class="place"><span class="pill">${s.place}</span><span class="pill">${s.note}</span></div></div></div>
+  <div class="wrap">
+    ${s.draft ? '<p class="small" style="margin-top:12px">本站題目為草稿，實地確認後再修改。</p>' : ''}
+    ${role ? `<div class="myrole">這一站你是 <b>${role}</b></div>` : '<div class="myrole">還沒報到？<a href="#checkin">先報到</a>，就會知道每站輪到你當什麼角色。</div>'}
+    <p style="margin-top:14px">${s.intro}</p>
+    <div class="card task"><span class="tn">1</span><h3>觀察與解釋</h3><p>${s.quiz.q}</p>
+      <div class="opts">${s.quiz.opts.map((o, k) => `<button type="button" class="opt" aria-pressed="false" data-k="${k}">${o}</button>`).join('')}</div>
+      <div class="fb" id="fb">${s.quiz.fb}</div></div>
+    <div class="card task"><span class="tn">2</span><h3>${s.photo.t}</h3><p>${s.photo.d}</p><p class="small">提示：${s.photo.tip}</p></div>
+    <div class="card task"><span class="tn">3</span><h3>換位思考</h3><p>${s.think.q}</p><p class="small">想一想：${s.think.hint}</p></div>
+    <details><summary>卡住了？點我拿觀察線索</summary><p>${s.clue}</p></details>
+    <div class="stack-btn">
+      <a class="btn" id="formlink" href="#">到表單上傳照片與作答</a>
+      <button class="btn ghost" type="button" id="stamp">我們送出了，蓋章！</button>
+      ${left.length ? left.map(x => `<a class="btn ghost" href="#${x.id}">還沒去：《${x.name}》</a>`).join('') : '<a class="btn ghost" href="#wall">看我的探勘護照</a>'}
+      <a class="btn ghost" href="#home">回任務總部</a>
+    </div>
+  </div>`;
+  setLink($('#formlink'), LINKS[s.id], '本站表單連結尚未設定');
+  $('#stbody').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    $('#stbody').querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    $('#fb').classList.add('on');
+  }));
+  $('#stamp').addEventListener('click', () => {
+    if (!state.done.includes(s.id)) { state.done.push(s.id); save(); }
+    toast(`《${s.name}》蓋章完成！`);
+    location.hash = ST.every(x => state.done.includes(x.id)) ? 'wall' : 'home';
+  });
+}
+function renderWall() {
+  $('#stamps').innerHTML = ST.map(s => `<div class="stamp${state.done.includes(s.id) ? ' done' : ''}">${s.name}</div>`).join('');
+  const all = ST.every(s => state.done.includes(s.id));
+  $('#cert').classList.toggle('on', all);
+  $('#certwho').textContent = state.who ? `${state.who.cls} 班 ${state.who.seat} 號・${state.who.group}` : '';
+}
+function route() {
+  const h = location.hash.slice(1) || 'home';
+  const i = ST.findIndex(s => s.id === h);
+  const view = i >= 0 ? 'station' : (document.getElementById('v-' + h) ? h : 'home');
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('cur', a.getAttribute('href') === '#' + (i >= 0 ? 'home' : view)));
+  if (view === 'home') renderHome();
+  if (view === 'station') renderStation(i);
+  if (view === 'wall') renderWall();
+  window.scrollTo(0, 0);
+}
+$('#ckform').addEventListener('submit', e => {
+  e.preventDefault();
+  state.who = {cls: $('#ck-class').value.trim(), seat: $('#ck-seat').value.trim(), group: $('#ck-group').value, role: $('#ck-role').value};
+  save(); toast('報到完成，出發吧！'); location.hash = 'home';
+});
+$('#reset').addEventListener('click', () => { state = {done:[], who:null}; save(); toast('已清除進度'); renderWall(); });
+setLink($('#maplink'), LINKS.map);
+setLink($('#ckformlink'), LINKS.checkin, '報到表單連結尚未設定');
+setLink($('#walllink'), LINKS.wall, '成果牆連結尚未設定');
+window.addEventListener('hashchange', route);
+route();
+tryRealMap();
+}
+</script>
+</body>
+</html>
