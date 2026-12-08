@@ -152,7 +152,6 @@ select,input{width:100%;min-height:48px;font:16px inherit;padding:10px 12px;bord
     <div class="role"><b>記錄員</b><span class="small">把全組的觀察寫進表單</span></div>
     <div class="role"><b>發言人</b><span class="small">整合大家的想法，回教室分享</span></div>
   </div>
-  <p style="margin-top:18px"><a class="btn ghost" id="ckformlink" href="#">填寫老師的報到表單</a></p>
 </div></section>
 
 <!-- 單站任務（由程式填入） -->
@@ -172,6 +171,11 @@ details{border:1.5px dashed var(--bronze);border-radius:14px;padding:4px 14px;ma
 summary{cursor:pointer;font-weight:700;color:var(--bronze);min-height:44px;display:flex;align-items:center}
 .myrole{border-left:4px solid var(--bronze);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:14px 0}
 .stack-btn{display:grid;gap:10px;margin-top:18px}
+textarea{width:100%;font:16px/1.6 inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=file]{padding:10px;border-style:dashed}
+#prev{display:block;max-width:100%;max-height:240px;border-radius:12px;margin-top:10px}
+#sendmsg{min-height:1.5em;margin-top:10px}
+.sendcard{border:2px solid var(--red)}
 </style>
 <section class="view" id="v-station"><div id="stbody"></div></section>
 
@@ -267,9 +271,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px
     <li><b>遷移</b>：前測與後測給一件學生沒去過的公共藝術照片，請他們用「材質、形狀、場域」分析；1–2 週後再測一次。</li>
   </ol></div>
   <div class="card"><h3>上線前要設定</h3><ol>
-    <li>為報到與四站各建一份 Google 表單，開啟「檔案上傳」，只收班級座號與組別。</li>
-    <li>把表單連結貼進網頁程式碼最下方的 <code>LINKS</code> 設定。</li>
-    <li>建立一面 Padlet 成果牆，連結同樣貼進設定。</li>
+    <li>學生在各站頁面直接作答、上傳照片，資料會進老師的 Google 試算表「繳交紀錄」，照片存進雲端硬碟「楊英風任務照片」資料夾。</li>
+    <li>把 Apps Script 網頁應用程式網址貼進網頁程式碼最下方的 <code>LINKS.api</code>。</li>
+    <li>建立一面 Padlet 成果牆，網址貼進 <code>LINKS.wall</code>。</li>
     <li>確認學生的上網方式：學生多半沒有 eduroam 帳號，請改用行動網路或每組開熱點。</li>
   </ol></div>
 </div></section>
@@ -286,7 +290,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px
 /* ===== 設定：把 Google 表單與成果牆的連結貼在這裡 ===== */
 const LINKS = {
   map: 'https://www.google.com/maps/d/viewer?mid=1cP7mJgRmMe6arXUcTWNBlhFelCPNjYY',
-  checkin: '', s1: '', s2: '', s3: '', s4: '', wall: ''
+  api: 'https://script.google.com/macros/s/AKfycbxo-H9Q7V52vxyEC64euj4euk26ld9QxXjFEVze3D_a7w8o3x5cY27gG-ocYHKbz8B_/exec',   /* Apps Script 網頁應用程式網址（結尾是 /exec） */
+  wall: ''   /* Padlet 成果牆網址 */
 };
 const ROLES = ['導航員','攝影師','記錄員','發言人'];
 const ST = [
@@ -374,6 +379,7 @@ function renderHome() {
 }
 function renderStation(i) {
   const s = ST[i], n = i + 1;
+  pick = ''; hint = false; opened = Date.now();
   const k = state.done.includes(s.id) ? state.done.indexOf(s.id) : state.done.length;
   const role = state.who ? ROLES[(Number(state.who.role) + k) % 4] : null;
   const left = ST.filter(x => x.id !== s.id && !state.done.includes(x.id));
@@ -389,24 +395,71 @@ function renderStation(i) {
       <div class="fb" id="fb">${s.quiz.fb}</div></div>
     <div class="card task"><span class="tn">2</span><h3>${s.photo.t}</h3><p>${s.photo.d}</p><p class="small">提示：${s.photo.tip}</p></div>
     <div class="card task"><span class="tn">3</span><h3>換位思考</h3><p>${s.think.q}</p><p class="small">想一想：${s.think.hint}</p></div>
-    <details><summary>卡住了？點我拿觀察線索</summary><p>${s.clue}</p></details>
+    <details id="hint"><summary>卡住了？點我拿觀察線索</summary><p>${s.clue}</p></details>
+    <form class="card sendcard" id="subform" novalidate>
+      <h3>送出本站紀錄</h3>
+      <p class="small">建議由本站的記錄員，用一支手機送出全組的答案。</p>
+      <p>任務 1 你們選了：<b id="pick">還沒選</b></p>
+      <label for="photo">任務 2：上傳照片</label>
+      <input type="file" id="photo" accept="image/*">
+      <img id="prev" alt="照片預覽" hidden>
+      <label for="ans">任務 3：你們的想法</label>
+      <textarea id="ans" rows="5" placeholder="寫下你們的觀察和理由…"></textarea>
+      <div style="margin-top:14px"><button class="btn" type="submit" id="send">送出並蓋章</button></div>
+      <p id="sendmsg" role="status"></p>
+    </form>
     <div class="stack-btn">
-      <a class="btn" id="formlink" href="#">到表單上傳照片與作答</a>
-      <button class="btn ghost" type="button" id="stamp">我們送出了，蓋章！</button>
       ${left.length ? left.map(x => `<a class="btn ghost" href="#${x.id}">還沒去：《${x.name}》</a>`).join('') : '<a class="btn ghost" href="#wall">看我的探勘護照</a>'}
       <a class="btn ghost" href="#home">回任務總部</a>
     </div>
   </div>`;
-  setLink($('#formlink'), LINKS[s.id], '本站表單連結尚未設定');
   $('#stbody').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
     $('#stbody').querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     $('#fb').classList.add('on');
+    pick = b.textContent; $('#pick').textContent = pick;
   }));
-  $('#stamp').addEventListener('click', () => {
-    if (!state.done.includes(s.id)) { state.done.push(s.id); save(); }
-    toast(`《${s.name}》蓋章完成！`);
-    location.hash = ST.every(x => state.done.includes(x.id)) ? 'wall' : 'home';
+  $('#hint').addEventListener('toggle', () => { if ($('#hint').open) hint = true; });
+  $('#photo').addEventListener('change', () => { const f = $('#photo').files[0], p = $('#prev'); if (f) { p.src = URL.createObjectURL(f); p.hidden = false; } });
+  $('#subform').addEventListener('submit', e => { e.preventDefault(); submitStation(s); });
+
+}
+let pick = '', hint = false, opened = 0;
+function shrink(file) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.8)); };
+    img.onerror = () => res('');
+    img.src = URL.createObjectURL(file);
   });
+}
+async function post(data) {
+  if (!LINKS.api) throw new Error('noapi');
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
+  try { const r = await fetch(LINKS.api, {method: 'POST', body: JSON.stringify(data), signal: ctl.signal}); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'fail'); }
+  finally { clearTimeout(t); }
+}
+async function submitStation(s) {
+  const msg = $('#sendmsg'), btn = $('#send'), f = $('#photo').files[0], think = $('#ans').value.trim();
+  if (!pick) { msg.textContent = '請先在任務 1 選一個答案。'; return; }
+  if (!f) { msg.textContent = '請上傳任務 2 的照片。'; return; }
+  if (think.length < 10) { msg.textContent = '任務 3 請多寫一點，至少 10 個字。'; return; }
+  btn.disabled = true; btn.textContent = '照片處理中…'; msg.textContent = '';
+  try {
+    const photo = await shrink(f);
+    if (!photo) throw new Error('photo');
+    btn.textContent = '送出中，請不要關掉畫面…';
+    const k = state.done.includes(s.id) ? state.done.indexOf(s.id) : state.done.length;
+    await post({type: 'submit', station: s.id, stationName: s.name, cls: state.who?.cls || '', seat: state.who?.seat || '', group: state.who?.group || '',
+      role: state.who ? ROLES[(Number(state.who.role) + k) % 4] : '', quiz: pick, think, photo, hint, seconds: Math.round((Date.now() - opened) / 1000)});
+    if (!state.done.includes(s.id)) { state.done.push(s.id); save(); }
+    toast(`送出成功，《${s.name}》蓋章完成！`);
+    location.hash = ST.every(x => state.done.includes(x.id)) ? 'wall' : 'home';
+  } catch (err) {
+    btn.disabled = false; btn.textContent = '送出並蓋章';
+    msg.textContent = err.message === 'noapi' ? '老師還沒設定繳交後台，暫時無法送出。' : err.message === 'photo' ? '這張照片讀不出來，請換一張或重新拍攝。' : '送出失敗，可能是網路不穩。內容還在，請確認網路後再按一次。';
+  }
 }
 function renderWall() {
   $('#stamps').innerHTML = ST.map(s => `<div class="stamp${state.done.includes(s.id) ? ' done' : ''}">${s.name}</div>`).join('');
@@ -429,10 +482,10 @@ $('#ckform').addEventListener('submit', e => {
   e.preventDefault();
   state.who = {cls: $('#ck-class').value.trim(), seat: $('#ck-seat').value.trim(), group: $('#ck-group').value, role: $('#ck-role').value};
   save(); toast('報到完成，出發吧！'); location.hash = 'home';
+  if (LINKS.api) post({type: 'checkin', cls: state.who.cls, seat: state.who.seat, group: state.who.group, role: ROLES[Number(state.who.role)]}).catch(() => {});
 });
 $('#reset').addEventListener('click', () => { state = {done:[], who:null}; save(); toast('已清除進度'); renderWall(); });
 setLink($('#maplink'), LINKS.map);
-setLink($('#ckformlink'), LINKS.checkin, '報到表單連結尚未設定');
 setLink($('#walllink'), LINKS.wall, '成果牆連結尚未設定');
 window.addEventListener('hashchange', route);
 route();
