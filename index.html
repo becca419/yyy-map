@@ -164,9 +164,9 @@ select,input{width:100%;min-height:48px;font:16px "Noto Sans TC",system-ui,sans-
 </style>
 <section class="view" id="v-checkin"><div class="wrap">
   <h1 style="margin-top:28px">探勘員報到</h1>
-  <p>只要填班級、座號和組別，不用寫名字。資料只存在這支手機上，用來在每一站提醒你輪到什麼角色。</p>
+  <p>只要填班級、座號和組別，不用寫名字。<b>同一組的人，班級和組別要填得一模一樣</b>：只要組裡有人送出某一站，全組的手機都會自動蓋章、換角色。</p>
   <div class="g2"><form id="ckform" class="card">
-    <label for="ck-class">班級</label><input id="ck-class" placeholder="例如 803" autocomplete="off" required>
+    <label for="ck-class">班級</label><input id="ck-class" inputmode="numeric" placeholder="只填數字，例如 803" autocomplete="off" required>
     <label for="ck-seat">座號</label><input id="ck-seat" inputmode="numeric" placeholder="例如 12" autocomplete="off" required>
     <label for="ck-group">組別</label>
     <select id="ck-group"><option>第 1 組</option><option>第 2 組</option><option>第 3 組</option><option>第 4 組</option><option>第 5 組</option><option>第 6 組</option><option>第 7 組</option><option>第 8 組</option></select>
@@ -620,13 +620,38 @@ $('#tlogin').addEventListener('submit', async e => {
 });
 $('#t-refresh').addEventListener('click', async () => { const b = $('#t-refresh'); b.textContent = '更新中…'; try { await teacherLoad(); toast('進度已更新'); } catch (e) { toast('更新失敗，請再試一次'); } b.textContent = '重新整理進度'; });
 $('#t-out').addEventListener('click', () => { tcred = null; $('#tpanel').hidden = true; $('#tlogin').hidden = false; location.hash = 'home'; });
+let lastSync = 0, syncing = false;
+async function syncGroup(force) {
+  if (!LINKS.api || !state.who || syncing) return;
+  if (!force && Date.now() - lastSync < 15000) return;
+  syncing = true; lastSync = Date.now();
+  try {
+    const r = await fetch(LINKS.api, {method: 'POST', body: JSON.stringify({type: 'progress', cls: state.who.cls, group: state.who.group})});
+    const j = await r.json();
+    if (!j.ok || !Array.isArray(j.stations)) return;
+    const ids = ST.map(s => s.id);
+    const server = j.stations.filter(id => ids.includes(id));
+    const merged = server.concat(state.done.filter(id => !server.includes(id)));
+    const gained = merged.filter(id => !state.done.includes(id));
+    if (merged.join() === state.done.join()) return;
+    state.done = merged; save();
+    if (gained.length) toast(`已同步本組進度：${gained.map(id => '《' + ST.find(s => s.id === id).name + '》').join('、')}蓋章完成`);
+    const cur = ST.findIndex(x => x.id === location.hash.slice(1));
+    if (cur < 0) { route(true); return; }
+    const st = ST[cur], k = state.done.indexOf(st.id) >= 0 ? state.done.indexOf(st.id) : state.done.length;
+    const kick = document.querySelector('#stbody .kicker'); if (kick) kick.textContent = `站點 ${cur + 1}・已蓋章 ${state.done.length} / 4`;
+    const mr = document.querySelector('#stbody .myrole'); if (mr && state.who) { mr.textContent = '這一站你是 '; const b = document.createElement('b'); b.textContent = ROLES[(Number(state.who.role) + k) % 4]; mr.append(b); }
+    if (gained.includes(st.id)) $('#sendmsg').textContent = '你們這組已經有人送出這一站了，不用再重複送出；可以直接到下一站。';
+  } catch (e) { /* 網路不穩時下次再試 */ }
+  finally { syncing = false; }
+}
 function renderWall() {
   $('#stamps').innerHTML = ST.map(s => `<div class="stamp${state.done.includes(s.id) ? ' done' : ''}">${s.name}</div>`).join('');
   const all = ST.every(s => state.done.includes(s.id));
   $('#cert').classList.toggle('on', all);
   $('#certwho').textContent = state.who ? `${state.who.cls} 班 ${state.who.seat} 號・${state.who.group}` : '';
 }
-function route() {
+function route(keepScroll) {
   const h = location.hash.slice(1) || 'home';
   const i = ST.findIndex(s => s.id === h);
   const view = i >= 0 ? 'station' : (document.getElementById('v-' + h) ? h : 'home');
@@ -638,18 +663,23 @@ function route() {
   if (view === 'wall') renderWall();
   if (view === 'about') renderAbout();
   if (view === 'explore') renderExplore();
-  window.scrollTo(0, 0);
+  if (!keepScroll) { window.scrollTo(0, 0); syncGroup(); }
 }
 $('#ckform').addEventListener('submit', e => {
   e.preventDefault();
-  state.who = {cls: $('#ck-class').value.trim(), seat: $('#ck-seat').value.trim(), group: $('#ck-group').value, role: $('#ck-role').value};
+  const digits = v => { const t = v.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/\s/g, ''); return (t.match(/\d+/g) || []).join('') || t; };
+  state.who = {cls: digits($('#ck-class').value), seat: digits($('#ck-seat').value), group: $('#ck-group').value, role: $('#ck-role').value};
+  if (!state.who.cls || !state.who.seat) { toast('請填寫班級和座號'); return; }
   save(); toast('報到完成，出發吧！'); location.hash = 'home';
+  syncGroup(true);
   if (LINKS.api) post({type: 'checkin', cls: state.who.cls, seat: state.who.seat, group: state.who.group, role: ROLES[Number(state.who.role)]}).catch(() => {});
 });
 $('#reset').addEventListener('click', () => { state = {done:[], who:null}; save(); toast('已清除進度'); renderWall(); });
 setLink($('#maplink'), LINKS.map);
 setLink($('#walllink'), LINKS.wall, '成果牆連結尚未設定');
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => route());
+setInterval(() => { if (document.visibilityState === 'visible') syncGroup(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncGroup(true); });
 route();
 tryRealMap();
 }
