@@ -362,7 +362,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px
     <p>每組選出一張最滿意的照片，配一句話放上成果牆，再到其他組的作品下留一個問題。</p>
     <a class="btn" id="walllink" href="#">前往成果牆</a>
   </div></div>
-  <button class="btn ghost" type="button" id="reset" style="max-width:420px">清除這支手機上的進度</button>
+  <button class="btn ghost" type="button" id="reset" style="max-width:420px">登出（換下一位探勘員）</button>
 </div></section>
 
 
@@ -428,8 +428,11 @@ const ST = [
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state = {done:[], who:null};
-try { state = Object.assign(state, JSON.parse(localStorage.getItem('nycu-yyy') || '{}')); } catch(e) {}
-const save = () => { try { localStorage.setItem('nycu-yyy', JSON.stringify(state)); } catch(e) {} };
+/* 報到資料只存在這個分頁：關掉分頁或瀏覽器就自動登出 */
+try { localStorage.removeItem('nycu-yyy'); } catch(e) {}
+try { state = Object.assign(state, JSON.parse(sessionStorage.getItem('nycu-yyy') || '{}')); } catch(e) {}
+const save = () => { try { sessionStorage.setItem('nycu-yyy', JSON.stringify(state)); } catch(e) {} };
+const logout = () => { state = {done: [], who: null}; save(); toast('已登出'); location.hash = 'home'; route(true); };
 /* 報到超過 12 小時就自動清除，避免共用裝置沿用上一位學生的身分 */
 if (state.who && (!state.at || Date.now() - state.at > 12 * 3600 * 1000)) { state = {done: [], who: null}; save(); }
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); };
@@ -479,7 +482,7 @@ $('#locate').addEventListener('click', () => {
 });
 function renderHome() {
   $('#who').textContent = state.who ? `探勘員 ${state.who.cls} 班 ${state.who.seat} 號・${state.who.group}` : '尚未報到的探勘員';
-  if (state.who) { const a = document.createElement('a'); a.href = '#checkin'; a.textContent = '不是你？重新報到'; a.style.cssText = 'margin-left:8px;color:var(--bamboo);font-weight:700'; $('#who').append(a); }
+  if (state.who) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '登出'; b.style.cssText = 'margin-left:10px;border:0;background:none;padding:6px 4px;color:var(--bamboo);font-weight:700;font-size:14px;font-family:inherit;cursor:pointer;text-decoration:underline'; b.addEventListener('click', logout); $('#who').append(b); }
   $('#stlist').innerHTML = ST.map((s, i) => { const d = state.done.includes(s.id);
     return `<a class="st${d ? ' done' : ''}" href="#${s.id}"><span class="no">${d ? '✓' : i + 1}</span><span><b>${s.name}</b><span>${s.place}</span></span><i>${d ? '已蓋章' : '出發'}</i></a>`; }).join('');
   drawMap();
@@ -666,7 +669,7 @@ function route(keepScroll) {
   if (view === 'station') renderStation(i);
   if (view === 'wall') renderWall();
   if (view === 'about') renderAbout();
-  if (view === 'checkin') { const n = $('#ck-now'); n.hidden = !state.who; if (state.who) n.textContent = `這支手機目前登記為 ${state.who.cls} 班 ${state.who.seat} 號・${state.who.group}。換人使用請重新填寫，舊的蓋章紀錄會一起清除。`; }
+  if (view === 'checkin') { const n = $('#ck-now'); n.hidden = !state.who; if (state.who) n.textContent = `這支手機目前登記為 ${state.who.cls} 班 ${state.who.seat} 號・${state.who.group}。換人使用請先到首頁按「登出」，或直接重新填寫。`; }
   if (view === 'explore') renderExplore();
   if (!keepScroll) { window.scrollTo(0, 0); syncGroup(); }
 }
@@ -682,7 +685,7 @@ $('#ckform').addEventListener('submit', e => {
   syncGroup(true);
   if (LINKS.api) post({type: 'checkin', cls: state.who.cls, seat: state.who.seat, group: state.who.group, role: ROLES[Number(state.who.role)]}).catch(() => {});
 });
-$('#reset').addEventListener('click', () => { state = {done:[], who:null}; save(); toast('已清除進度'); renderWall(); });
+$('#reset').addEventListener('click', logout);
 setLink($('#maplink'), LINKS.map);
 setLink($('#walllink'), LINKS.wall, '成果牆連結尚未設定');
 window.addEventListener('hashchange', () => route());
