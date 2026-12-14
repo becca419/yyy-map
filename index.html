@@ -26,7 +26,7 @@ a{color:var(--bamboo)}p{margin:.4em 0 .8em}
 @media(min-width:900px){.g2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:700 17px/1.3 "Noto Sans TC",system-ui,sans-serif;text-decoration:none;cursor:pointer;width:100%;text-align:center}
 .btn.ghost{background:transparent;color:var(--ink)}
-.btn.seal{background:var(--red);border-color:var(--red);color:#fff}.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
 .btn:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
 .small{font-size:13px;color:var(--soft)}
@@ -200,6 +200,11 @@ details{border:1.5px dashed var(--bronze);border-radius:14px;padding:4px 14px;ma
 summary{cursor:pointer;font-weight:700;color:var(--bronze);min-height:44px;display:flex;align-items:center}
 .myrole{border-left:4px solid var(--bronze);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:14px 0}
 .stack-btn{display:grid;gap:10px;margin-top:18px}
+.facts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.facts2 div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.facts2 dt{font-size:13px;color:var(--soft)}.facts2 dd{margin:0;font-weight:700}
+details.story{border-color:var(--ink);border-style:solid;background:var(--card)}
+details.story summary{color:var(--ink)}
 textarea{width:100%;font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 input[type=file]{padding:10px;border-style:dashed}
 #prev[hidden]{display:none}
@@ -386,30 +391,38 @@ const PHOTOS = {
   vault: ['img/c1.jpg','img/c2.jpg']   /* 典藏：風調雨順、龍嘯太虛 */
 };
 const ST = [
- {id:'s1',name:'緣慧潤生',place:'浩然圖書館前廣場',note:'最好找的一站',
-  intro:'請先不要急著拍照。繞著作品走一圈，聽聽周圍的聲音，仔細看它的形狀與材質。',
-  quiz:{q:'這件作品的中心造型和圓滑的線條，最讓你聯想到自然界的什麼？',opts:['一顆準備發芽的種子','一滴剛落下的水滴','一隻注視著校園的眼睛','互相環抱的太極圖案','都不像，我覺得像別的東西'],fb:'沒有標準答案。重要的是說得出「為什麼」：是哪一條線、哪一個弧度讓你這樣想？把理由寫進表單。'},
-  photo:{t:'攝影師之眼：捕捉水與作品的對話',d:'找一個特別的視角，拍一張「水流經過作品表面」的局部特寫，不要拍全景。',tip:'蹲低一點，或找水面剛好映出樹木和天空的角度。'},
-  think:{q:'如果你是楊英風，為什麼要在「圖書館」前面，放一件有流水、外型圓潤的作品？你希望走進圖書館的人有什麼感受？',hint:'先想想圖書館通常給人什麼感覺，再想這件作品的聲音和形狀，能帶來什麼改變。'},
-  clue:'圖書館是安靜、裝滿知識的地方。流水的聲音和圓潤的外型，可能想讓人在進門前先慢下來、放鬆心情。'},
- {id:'s2',name:'鳳凰來儀',place:'浩然圖書館內',note:'室內站：小聲討論、拍照不開閃光燈',draft:true,
-  intro:'鳳凰是傳說中的神鳥。進到圖書館後請放低音量，先站遠一點看整體，再慢慢走近看細節。',
-  quiz:{q:'站在正面看，你覺得作品的哪個部分最像鳳凰？',opts:['頭和嘴','張開的翅膀','長長的尾羽','整體像一團往上飛的氣流','看不出來像鳳凰'],fb:'楊英風常把具體的動物簡化成線條與曲面。看不出來也沒關係，試著說說它「動起來」的方向。'},
-  photo:{t:'起飛的瞬間',d:'繞作品走一圈，找出「最像鳳凰準備起飛」的角度拍下來，並在表單用一句話形容那個動感。',tip:'試試從低處往上拍，或找室內燈光在作品上留下的亮面與陰影。記得關掉閃光燈。'},
-  think:{q:'鳳凰在傳統文化裡代表吉祥。為什麼要把一隻鳳凰放在圖書館「裡面」，而不是戶外廣場？放在室內和室外，看起來會有什麼不同？',hint:'想想在圖書館裡讀書的人，和鳳凰「飛起來」之間可能有什麼關係；也比較一下室內的燈光和戶外的天空。'},
-  clue:'「鳳凰來儀」出自古書《尚書》，形容鳳凰飛來、姿態美好，象徵好事將要發生。'},
- {id:'s3',name:'正氣',place:'浩然圖書館東側',note:'仔細看作品的表面',draft:true,
-  intro:'這件作品的名字是兩個字的抽象概念。先猜猜看「正氣」要怎麼做成雕塑，再走近觀察。',
-  quiz:{q:'看著這件作品，哪個詞最接近你的第一印象？',opts:['穩重','銳利','光亮','安靜','有力量'],fb:'把你選的詞和作品的某個特徵連起來：是它的高度、線條，還是表面的光澤，讓你有這種感覺？'},
-  photo:{t:'作品裡的我和校園',d:'仔細看作品的表面，能看到自己、天空或校園嗎？拍一張讓作品和周圍環境同時出現的照片。',tip:'換幾個位置站站看，畫面會跟著你移動而改變。'},
-  think:{q:'「正氣」是看不見的東西。如果你是創作者，你會用什麼形狀、什麼材質來表現它？和眼前的作品比較看看。',hint:'想想一個「有正氣」的人站著、說話時是什麼樣子。'},
-  clue:'看不見的概念很難做成雕塑，藝術家通常會用線條的方向、比例和材質給人的感覺來表達。'},
- {id:'s4',name:'海鷗',place:'工程四館與工程五館之間',note:'記得先閉眼聽 30 秒',draft:true,
-  intro:'先放下手機，閉上眼睛，聽 30 秒周圍的聲音，再睜開眼睛看這件作品。',
-  quiz:{q:'剛剛閉眼的 30 秒，你聽到最多的是什麼聲音？',opts:['風聲和樹葉','鳥叫','人說話或走路的聲音','機車或汽車','冷氣、機器的嗡嗡聲'],fb:'海鷗通常和海浪聲連在一起，但這裡聽到的卻是校園的聲音。作品周圍的聲音，會改變你看它的感覺。'},
-  photo:{t:'讓海鷗飛起來',d:'找一個角度，讓海鷗和天空或周圍的建築同框，拍出它好像正在飛的感覺。',tip:'蹲低往上拍，讓天空佔畫面的一大半。'},
-  think:{q:'海鷗平常生活在海邊，為什麼楊英風的海鷗會出現在工學院的大樓之間？如果把它放到海邊，看起來會有什麼不同？',hint:'想想在這些大樓裡上課、做研究的人，海鷗飛翔可能代表什麼願望。'},
-  clue:'公共藝術常常是為一個地方而做。即使不在海邊，海鷗也能用「飛翔、遠行」的意象，和這裡的人對話。'}
+ {id:'s1',name:'緣慧潤生',place:'浩然圖書館前廣場',note:'交大第一件大師雕塑',
+  facts:[['年代','1996 年'],['材質','不鏽鋼，8 件組合'],['尺寸','最高約 6.6 公尺'],['由來','為交大百年校慶而設']],
+  intro:'這件作品沒有底座，直接站在地上。先從遠處看整體，再走進作品之間，看看鏡面裡出現了什麼。',
+  quiz:{q:'走進作品之間，鏡面裡最多的是什麼？',opts:['天空和雲','樹和草地','圖書館和建築','我自己和同學','路過的人'],fb:'沒有標準答案：換個位置、換個時間，鏡面裡的畫面就不一樣。周圍的天空、樹和人，都變成了作品的一部分。'},
+  story:'1996 年交大建校一百年，楊英風為交大量身設計了這件作品，它也是交大校園裡的第一件大師雕塑。他刻意不做階梯和高台，讓八件不鏽鋼直接站在廣場上，人可以從中間穿過，鏡面映出天空、樹木、建築和來往的人。這種讓作品和環境融成一體的做法，楊英風稱為「景觀雕塑」。作品名稱寓意把握因緣、讓萬物生生不息。',
+  photo:{t:'鏡子裡的交大',d:'拍一張照片，讓鏡面裡同時出現「天空」和「交大的建築或樹」，讓人一看就知道這面鏡子屬於這個校園。',tip:'曲面鏡會把影像拉長、彎曲，換幾個高度試試；也可以請同學走進畫面，成為作品的一部分。'},
+  think:{q:'如果把這件作品搬進美術館的白色展間，鏡面裡只剩白牆，它還是同一件作品嗎？為什麼楊英風要讓作品「借用」周圍的風景？',hint:'想想剛剛在鏡面裡看到的東西，哪些是楊英風做的，哪些是校園給的。'},
+  clue:'楊英風提出「景觀雕塑」：雕塑不只是一個物件，而是和環境、和人一起組成的風景。'},
+ {id:'s2',name:'鳳凰來儀',place:'浩然圖書館內（二樓大門口）',note:'室內站：小聲討論、拍照不開閃光燈',
+  facts:[['原作','1970 年大阪萬國博覽會'],['材質','鋼板彎折拼接，上紅漆'],['題名出處','古書《尚書》「鳳皇來儀」'],['寓意','歡樂、迎賓、吉祥']],
+  intro:'進到圖書館請放低音量。先站遠一點看整體的動勢，再走近看鋼板是怎麼彎折、拼接在一起的。',
+  quiz:{q:'這隻鳳凰是用什麼方式「做」出來的？',opts:['一整塊金屬雕刻而成','很多片鋼板彎折、拼接而成','用陶土捏塑','用木頭雕刻'],fb:'答案是很多片鋼板彎折、拼接而成。找找看接縫在哪裡：楊英風用現代工業的鋼板拼出傳統的神鳥，看起來像機械，卻又有飛舞的生命感。'},
+  story:'1970 年日本大阪舉辦萬國博覽會，楊英風為中華民國館前設計了高約 7 公尺的《鳳凰來儀》。他用工業鋼板拼出鳳凰，全身漆成喜氣的紅色，表現歡樂、迎賓的意思，被看作傳統圖騰和現代工業材質結合的代表作。題名出自古書《尚書》，形容鳳凰飛來、姿態優美，是好事將至的預兆。你眼前這隻，是後來設置在交大圖書館的鳳凰。',
+  photo:{t:'起飛的瞬間',d:'繞作品走一圈，找出「鳳凰最像正要起飛」的角度拍下來。',tip:'讓頭部或尾羽的線條斜斜地穿過畫面，動感會更強；記得關掉閃光燈。'},
+  think:{q:'五十多年前，楊英風在國際博覽會上用一隻紅色鳳凰迎接世界各國的客人。如果今天要你選一種動物或圖案代表臺灣，你會選什麼？會用什麼顏色和材質來做？',hint:'想想鳳凰的紅色和工業鋼板，各自讓人聯想到什麼。'},
+  clue:'紅色在傳統裡代表喜慶，鋼板代表現代工業。楊英風把「傳統」和「現代」放進同一件作品裡。'},
+ {id:'s3',name:'正氣',place:'浩然圖書館東側',note:'仔細看表面的紋路，請勿攀爬',
+  facts:[['材質','銅鑄'],['造型','碑碣（古代石碑）'],['系列','太魯閣山水系列'],['由來','交大校友會捐贈']],
+  intro:'「正氣」是看不見的精神。先站遠看它的整體形狀，再走近，用眼睛仔細看表面的每一道紋路。',
+  quiz:{q:'這件作品的整體形狀，最像下面哪一種東西？',opts:['一座直立的石碑','一棵樹','一個站著的人','一座陡峭的山壁'],fb:'楊英風用的是古代石碑（碑碣）的造型，用方正、直立的樣子表現正氣的凜然。如果你覺得像山壁，也很有道理，打開下面「作品的故事」就知道為什麼。'},
+  story:'楊英風在花蓮太魯閣看到臺灣山脈拔地而起的陡峭山壁，覺得只有「正氣磅礡」才能形容那股氣勢。他用銅鑄出方正直立的石碑造型，正面是像山水畫「斧劈皴」一樣的刀斧線條，表現山壁的力量；旁邊再加上柔和的雲紋，代表剛柔並濟。這件作品是交大校慶時，由校友會捐贈給學校的。',
+  photo:{t:'剛與柔',d:'找出「銳利的斧劈線條」和「彎曲的雲紋」同時出現的地方，拍一張特寫。',tip:'太陽從側面照過來時，紋路的陰影最清楚；可以蹲低，讓紋路斜斜地延伸過畫面。'},
+  think:{q:'楊英風用山壁般的石碑表現「正氣」。如果要你用一個形狀表現一種看不見的品格（例如勇氣、溫柔或誠實），你會怎麼設計？為什麼？',hint:'想想方正、銳利、彎曲、圓潤的形狀，各自給人什麼感覺。'},
+  clue:'「斧劈皴」是中國山水畫畫岩石的一種筆法，看起來像用斧頭劈出來的痕跡。'},
+ {id:'s4',name:'海鷗',place:'工程四館與工程五館之間',note:'記得先閉眼聽 30 秒',
+  facts:[['原作','1967 年'],['材質','銅鑄'],['尺寸','高約 4 公尺'],['由來','1999 年楊英風藝術教育基金會贈送']],
+  intro:'先放下手機，閉上眼睛聽 30 秒周圍的聲音，再睜開眼睛看這隻海鷗。',
+  quiz:{q:'海鷗下方那塊起伏的造型，最可能代表什麼？',opts:['岩石','海浪','鳥巢','雲'],fb:'是海浪。楊英風把古代商朝青銅器上常見的「回紋」轉化成翻滾的浪花，讓簡潔的現代造型裡，帶著中國古代藝術的味道。'},
+  story:'《海鷗》的原作完成於 1967 年。楊英風用像毛筆線描一樣的手法，簡化出展翅的海鷗；下方的海浪借用了商朝青銅器上的紋飾。他為這件作品寫下「我是天地一沙鷗」，象徵以天下為家的胸襟和不斷追求理想。1999 年交大和楊英風藝術教育基金會合作成立楊英風藝術研究中心，基金會把這隻海鷗送給交大作為紀念。',
+  photo:{t:'讓海鷗飛起來',d:'蹲低往上拍，讓海鷗的翅膀衝進天空，拍出它正在飛的感覺。',tip:'讓天空佔畫面一大半，翅膀尖端朝向畫面空白的那一邊，會更有「飛出去」的感覺。'},
+  think:{q:'這隻海鷗離海很遠，站在大學校園裡。楊英風說海鷗象徵「天下為家、追求理想」。你覺得把它送給一所大學，是想對在這裡讀書的人說什麼？',hint:'想想大學生畢業後，會「飛」去哪裡。'},
+  clue:'商朝青銅器上常有方方正正、一圈圈迴旋的「回紋」，楊英風很喜歡把古代紋飾用在現代雕塑上。'}
 ];
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -429,7 +442,7 @@ function drawMap() {
 }
 /* 12 件作品的經緯度（取自 Google 我的地圖） */
 const LL = {s1:[24.7864613,120.9977321], s2:[24.786489,120.9982192], s3:[24.7866411,120.9988334], s4:[24.7864456,120.9969872]};
-const EXTRA = [['明月',24.7867879,120.9988205],['水袖',24.7867683,120.9976755],['茁生',24.7858784,120.998103],['鳳凌霄漢',24.7865205,120.9958594],['南山晨曦',24.7869362,120.9981193],['夢之塔',24.7869755,120.9981242],['龍賦',24.7885185,120.9968072],['祥龍獻瑞',24.7865671,121.0003466]];
+const EXTRA = [['月明',24.7867879,120.9988205],['水袖',24.7867683,120.9976755],['茁生',24.7858784,120.998103],['鳳凌霄漢',24.7865205,120.9958594],['南山晨曦',24.7869362,120.9981193],['夢之塔',24.7869755,120.9981242],['龍賦',24.7885185,120.9968072],['祥龍獻瑞',24.7865671,121.0003466]];
 let map = null, marks = {}, me = null, acc = null;
 function initLeaflet() {
   if (!window.L || map) return;
@@ -478,12 +491,13 @@ function renderStation(i) {
   <div class="sthead"><div class="wrap"><div class="kicker">站點 ${n}・已蓋章 ${state.done.length} / 4</div><h1>《${s.name}》</h1>
     <div class="place"><span class="pill">${s.place}</span><span class="pill">${s.note}</span></div></div></div>
   <div class="wrap"><div class="stgrid"><div class="stmain">
-    ${s.draft ? '<p class="small" style="margin-top:12px">本站題目為草稿，實地確認後再修改。</p>' : ''}
     ${role ? `<div class="myrole">這一站你是 <b>${role}</b></div>` : '<div class="myrole">還沒報到？<a href="#checkin">先報到</a>，就會知道每站輪到你當什麼角色。</div>'}
+    <dl class="facts2">${s.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p style="margin-top:14px">${s.intro}</p>
     <div class="card task"><span class="tn">1</span><h3>觀察與解釋</h3><p>${s.quiz.q}</p>
       <div class="opts">${s.quiz.opts.map((o, k) => `<button type="button" class="opt" aria-pressed="false" data-k="${k}">${o}</button>`).join('')}</div>
       <div class="fb" id="fb">${s.quiz.fb}</div></div>
+    <details class="story"><summary>觀察完再打開：作品的故事</summary><p>${s.story}</p></details>
     <div class="card task"><span class="tn">2</span><h3>${s.photo.t}</h3><p>${s.photo.d}</p><p class="small">提示：${s.photo.tip}</p></div>
     <div class="card task"><span class="tn">3</span><h3>換位思考</h3><p>${s.think.q}</p><p class="small">想一想：${s.think.hint}</p></div>
     <details id="hint"><summary>卡住了？點我拿觀察線索</summary><p>${s.clue}</p></details>
@@ -497,7 +511,7 @@ function renderStation(i) {
       <img id="prev" alt="照片預覽" hidden>
       <label for="ans">任務 3：你們的想法</label>
       <textarea id="ans" rows="5" placeholder="寫下你們的觀察和理由…"></textarea>
-      <div style="margin-top:14px"><button class="btn seal" type="submit" id="send">送出並蓋章</button></div>
+      <div style="margin-top:14px"><button class="btn go" type="submit" id="send">送出並蓋章</button></div>
       <p id="sendmsg" role="status"></p>
     </form>
     <div class="stack-btn">
@@ -573,7 +587,7 @@ function renderAbout() {
   const g = $('#gal-core'); g.textContent = '';
   ST.forEach(s => g.append(figure(s.name, s.place, PHOTOS[s.id], !state.done.includes(s.id), '完成這一站就能看到')));
 }
-const EXTRA_NAMES = ['明月','水袖','茁生','鳳凌霄漢','南山晨曦','夢之塔','龍賦','祥龍獻瑞'];
+const EXTRA_NAMES = ['月明','水袖','茁生','鳳凌霄漢','南山晨曦','夢之塔','龍賦','祥龍獻瑞'];
 function renderExplore() {
   const all = ST.every(s => state.done.includes(s.id)), g = $('#gal-extra'); g.textContent = '';
   $('#ex-note').textContent = all ? '你已集滿四枚印章，十件作品的照片都解鎖了。' : `集滿四枚印章就能解鎖這十件作品的照片（目前 ${state.done.length} / 4）。`;
