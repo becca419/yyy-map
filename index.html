@@ -8,21 +8,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-/* VOICE: 給國中生的探勘任務，活潑但不幼稚，字少、按鈕大
-   IDEA: 一本「探勘護照」，每走完一站就蓋一枚朱紅印章
-   PICTURE: 首頁是手繪感的四站路線示意圖，站點即印章
-   COLOUR and TYPE: 白紙、墨黑、朱印紅主色、銅色輔助；思源宋體標題＋思源黑體內文
-   LAYOUT: 手機單欄，頂部固定導覽，每頁底部都有回任務總部 */
-:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#15110f);--card:light-dark(#ffffff,#211b18);--ink:light-dark(#1d1a18,#f3ece6);--soft:light-dark(#5f5750,#b9aea5);--line:light-dark(#e6ddd3,#3a302a);--red:light-dark(#c8371f,#ff6a4d);--redbg:light-dark(#fbe9e4,#3a1d16);--bronze:light-dark(#9a6a2f,#d9a565)}
+/* VOICE: 安靜、有書卷氣的探勘任務，字少、按鈕大
+   IDEA: 一幅水墨景觀長卷，雕塑是畫中的點景，走完一站就蓋一枚朱印
+   PICTURE: 首頁宣紙底上層層淡墨山巒與竹影，地圖像畫中的一頁冊頁
+   COLOUR and TYPE: 宣紙米白、墨黑、竹青輔助，朱紅只留給印章；思源宋體標題＋思源黑體內文
+   LAYOUT: 手機單欄，電腦左文右圖，每頁底部都有回任務總部 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e6,#15130f);--card:light-dark(#fffcf5,#1f1c16);--ink:light-dark(#1f1d1a,#ece6da);--soft:light-dark(#6b6459,#a79f92);--line:light-dark(#e2d9c8,#383328);--red:light-dark(#b8321c,#f06a4f);--redbg:light-dark(#ece5d6,#27231c);--wash:light-dark(#ece5d6,#27231c);--bamboo:light-dark(#4b7660,#8fbfa3);--bronze:light-dark(#4b7660,#8fbfa3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.2;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(32px,7vw,48px);font-weight:900}h2{font-size:clamp(24px,5vw,32px)}h3{font-size:19px}
-a{color:var(--red)}p{margin:.4em 0 .8em}
-.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:14px;border:2px solid var(--red);background:var(--red);color:#fff;font:700 17px/1.3 inherit;text-decoration:none;cursor:pointer;width:100%;text-align:center}
-.btn.ghost{background:transparent;color:var(--red)}.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+a{color:var(--bamboo)}p{margin:.4em 0 .8em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+.view p,.view li{max-width:68ch}
+.g2{display:grid;gap:0 24px}
+@media(min-width:900px){.g2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:700 17px/1.3 "Noto Sans TC",system-ui,sans-serif;text-decoration:none;cursor:pointer;width:100%;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.seal{background:var(--red);border-color:var(--red);color:#fff}.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
 .btn:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
 .small{font-size:13px;color:var(--soft)}
@@ -39,28 +43,37 @@ a{color:var(--red)}p{margin:.4em 0 .8em}
 .seal{width:28px;height:28px;border-radius:7px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:14px}
 .nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
 .nav a{flex:none;padding:8px 10px;border-radius:10px;color:var(--soft);text-decoration:none;font-size:15px;min-height:40px;display:flex;align-items:center}
-.nav a.cur{color:var(--red);background:var(--redbg);font-weight:700}
+.nav a.cur{color:var(--ink);background:var(--wash);font-weight:700;box-shadow:inset 0 -2px 0 var(--bamboo)}
+@media(max-width:700px){.top .wrap{flex-wrap:wrap;gap:0;padding-top:6px}.nav{margin-left:0;width:100%;padding-bottom:6px}.brand{min-height:44px}}
 </style>
 <header class="top"><div class="wrap">
   <a class="brand" href="#home"><span class="seal">楊</span>交大地景解碼</a>
   <nav class="nav" aria-label="主選單">
-    <a href="#home">任務總部</a><a href="#about">認識楊英風</a><a href="#explore">延伸探索</a><a href="#wall">總結</a><a href="#teacher">教師專區</a>
+    <a href="#home">任務總部</a><a href="#about">認識楊英風</a><a href="#explore">延伸探索</a><a href="#wall">總結</a>
   </nav>
 </div></header>
 
 <!-- 任務總部 -->
 <style>
-.hero{background:var(--red);color:#fff;padding:28px 0 0}
-.hero h1{color:#fff}.hero p{color:#ffe9e3;max-width:34em}
-.who{display:inline-flex;gap:8px;align-items:center;background:rgba(0,0,0,.18);padding:6px 12px;border-radius:99px;font-size:14px;margin-bottom:12px}
-.mapfig{position:relative;margin-top:18px;background:var(--card);border-radius:22px 22px 0 0;padding:10px 6px 0}
+.hero{position:relative;overflow:hidden;background:var(--bg);color:var(--ink);padding:28px 0 24px;border-bottom:1px solid var(--line)}
+.hero>.wrap{position:relative;z-index:1}
+.ink{position:absolute;left:0;bottom:0;width:100%;height:70%;color:var(--ink);pointer-events:none}
+.herogrid{display:grid;gap:0 40px}
+.herotext .row2{margin:18px 0 6px}
+.btn.light{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.lightghost{background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--ink);border-color:var(--ink)}
+.stations{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+@media(min-width:900px){.hero{padding:56px 0 64px}.herogrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}.mapfig{margin-top:0!important;border-radius:22px!important;padding:10px!important}#leaf{height:min(70vh,520px)}.hero p{font-size:18px}}
+.hero h1{color:var(--ink);font-size:clamp(36px,7vw,56px);letter-spacing:.04em}.hero p{color:var(--soft);max-width:34em}
+.who{display:inline-flex;gap:8px;align-items:center;background:var(--wash);color:var(--ink);padding:6px 12px;border-radius:99px;font-size:14px;margin-bottom:12px}
+.mapfig{position:relative;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 18px 40px -28px rgba(30,25,15,.45)}
 .mapbox{border-radius:16px;overflow:hidden;border:1px solid var(--line);--m-ground:light-dark(#f7f2eb,#211a16);--m-bld:light-dark(#e6ddd2,#352b24);--m-lib:light-dark(#f1dcc0,#4a3524);--m-road:light-dark(#ffffff,#2d2520);--m-edge:light-dark(#ddd2c5,#40352d);--m-water:light-dark(#c9e2ea,#1d3a45);--m-green:light-dark(#dde8d0,#26331f);--m-txt:light-dark(#7a6e64,#a89b90)}
 .mapbox svg{display:block;width:100%;height:auto}
 #leaf{display:none;height:min(62vh,440px);border-radius:16px;border:1px solid var(--line);z-index:0}
 .real #leaf{display:block}.real .mapbox{display:none}
 .lp{width:32px;height:32px;border-radius:50%;background:#fff;border:2.5px dashed #c8371f;color:#c8371f;display:grid;place-items:center;font:900 15px "Noto Serif TC",serif;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .lp.done{background:#c8371f;color:#fff;border-style:solid}
-.lp.ext{width:16px;height:16px;border:2px solid #fff;background:#9a6a2f}
+.lp.ext{width:16px;height:16px;border:2px solid #fff;background:#4b7660}
 .me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35)}
 .leaflet-tooltip.tt{font:700 13px "Noto Sans TC",sans-serif;padding:2px 6px}
 .gps{display:none;gap:8px;margin-top:10px;align-items:center}.real .gps{display:flex}
@@ -76,14 +89,35 @@ a{color:var(--red)}p{margin:.4em 0 .8em}
 .st .no{width:56px;height:56px;border-radius:50%;border:2.5px dashed var(--red);display:grid;place-items:center;font:900 22px "Noto Serif TC",serif;color:var(--red)}
 .st.done .no{background:var(--red);color:#fff;border-style:solid}
 .st b{font:700 19px "Noto Serif TC",serif;display:block}.st span{font-size:14px;color:var(--soft)}
-.st i{font-style:normal;color:var(--red);font-weight:700;white-space:nowrap}
+.st i{font-style:normal;color:var(--bamboo);font-weight:700;white-space:nowrap}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
 </style>
 <section class="view" id="v-home">
-  <div class="hero"><div class="wrap">
+  <div class="hero">
+    <svg class="ink" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 250C110 190 190 168 290 205S450 120 560 158 760 70 885 140 1070 110 1180 168 1350 128 1440 170V420H0Z" fill="currentColor" opacity=".05"/>
+      <path d="M0 300C130 240 230 268 335 232S525 276 645 236 860 268 985 222 1195 280 1300 246 1405 256 1440 266V420H0Z" fill="currentColor" opacity=".08"/>
+      <path d="M0 360C190 318 330 350 490 326S800 356 1005 326 1300 348 1440 332V420H0Z" fill="currentColor" opacity=".12"/>
+      <g stroke="var(--bamboo)" stroke-linecap="round" fill="none" opacity=".35">
+        <path d="M58 420C62 330 66 250 74 150" stroke-width="5"/><path d="M92 420C94 350 98 290 104 210" stroke-width="4"/><path d="M30 420C34 360 38 300 40 250" stroke-width="3.5"/>
+        <path d="M60 300h12M63 240h12M68 190h12M94 340h10M97 280h10" stroke-width="2"/>
+      </g>
+      <g fill="var(--bamboo)" opacity=".3">
+        <path d="M74 152c20-14 46-18 66-14-20 10-42 16-66 14z"/><path d="M72 170c-18-16-40-22-60-20 16 12 38 20 60 20z"/><path d="M104 212c18-10 40-12 58-6-18 8-38 10-58 6z"/><path d="M68 196c22-4 44 2 60 12-22 2-42-2-60-12z"/>
+      </g>
+    </svg>
+    <div class="wrap">
+    <div class="herogrid"><div class="herotext">
     <div class="who" id="who">尚未報到的探勘員</div>
     <h1>交大地景解碼</h1>
     <p>楊英風把四件雕塑藏在交大校園裡。拿著這本探勘護照，找到它們、仔細看、拍下證據，每完成一站就蓋一枚印章。</p>
+    <div class="row2">
+      <a class="btn light" href="#checkin">探勘員報到</a>
+      <a class="btn lightghost" href="#teacher">教師專區</a>
+    </div>
+    <a class="btn lightghost" id="maplink" href="#" style="margin-bottom:6px">開啟 Google 地圖導航</a>
+    <p class="small">紅色印章是四站任務，綠色小點是延伸探索的作品。點印章可直接進入該站。</p>
+    </div>
     <div class="mapfig" id="mapfig">
       <div id="leaf" aria-label="交大校園真實地圖"></div>
       <div class="mapbox"><svg viewBox="170 70 560 410" role="img" aria-label="交大校園地圖：緣慧潤生、鳳凰來儀、正氣、海鷗四站的位置">
@@ -112,14 +146,9 @@ a{color:var(--red)}p{margin:.4em 0 .8em}
       <div class="gps"><button class="btn" type="button" id="locate">顯示我的位置</button><span id="gpsmsg">按下後允許定位，地圖會顯示你在哪裡。</span></div>
       <div class="legend" id="legend"></div>
     </div>
-  </div></div>
+  </div></div></div>
   <div class="wrap">
-    <p class="small" style="margin-top:10px">紅色印章是四站任務，銅色小點是延伸探索的作品。點印章可直接進入該站。</p>
-    <div class="row2">
-      <a class="btn" href="#checkin">探勘員報到</a>
-      <a class="btn ghost" id="maplink" href="#">開啟 Google 地圖導航</a>
-    </div>
-    <h2 style="margin-top:28px">四站任務</h2>
+    <h2 style="margin-top:32px">四站任務</h2>
     <p class="small">全程約 45 分鐘，3–4 人一組。各組可以從任何一站開始，順序自己決定，四站都蓋到章就完成。每站都做三件事：觀察、拍攝、換位思考。</p>
     <div class="stations" id="stlist"></div>
   </div>
@@ -128,15 +157,15 @@ a{color:var(--red)}p{margin:.4em 0 .8em}
 <!-- 報到 -->
 <style>
 label{display:block;font-weight:700;margin:14px 0 6px}
-select,input{width:100%;min-height:48px;font:16px inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
-.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:8px}
+select,input{width:100%;min-height:48px;font:16px "Noto Sans TC",system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:8px}
 .role{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
 .role b{display:block;font-family:"Noto Serif TC",serif}
 </style>
 <section class="view" id="v-checkin"><div class="wrap">
   <h1 style="margin-top:28px">探勘員報到</h1>
   <p>只要填班級、座號和組別，不用寫名字。資料只存在這支手機上，用來在每一站提醒你輪到什麼角色。</p>
-  <form id="ckform" class="card">
+  <div class="g2"><form id="ckform" class="card">
     <label for="ck-class">班級</label><input id="ck-class" placeholder="例如 803" autocomplete="off" required>
     <label for="ck-seat">座號</label><input id="ck-seat" inputmode="numeric" placeholder="例如 12" autocomplete="off" required>
     <label for="ck-group">組別</label>
@@ -145,104 +174,104 @@ select,input{width:100%;min-height:48px;font:16px inherit;padding:10px 12px;bord
     <select id="ck-role"><option value="0">導航員</option><option value="1">攝影師</option><option value="2">記錄員</option><option value="3">發言人</option></select>
     <div style="margin-top:18px"><button class="btn" type="submit">完成報到</button></div>
   </form>
-  <h3>四種角色</h3>
+  <div><h3 style="margin-top:14px">四種角色</h3>
   <div class="roles">
     <div class="role"><b>導航員</b><span class="small">看地圖帶路，確認找對作品</span></div>
     <div class="role"><b>攝影師</b><span class="small">負責本站的拍攝任務</span></div>
     <div class="role"><b>記錄員</b><span class="small">把全組的觀察寫進表單</span></div>
     <div class="role"><b>發言人</b><span class="small">整合大家的想法，回教室分享</span></div>
-  </div>
+  </div></div></div>
 </div></section>
 
 <!-- 單站任務（由程式填入） -->
 <style>
-.sthead{background:var(--redbg);padding:24px 0 18px;border-bottom:1px solid var(--line)}
-.kicker{color:var(--red);font-weight:700;font-size:15px}
+.sthead{background:var(--wash);padding:24px 0 18px;border-bottom:1px solid var(--line)}
+.kicker{color:var(--bamboo);font-weight:700;font-size:15px}
 .place{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .pill{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
 .task{position:relative;padding-left:56px}
 .task .tn{position:absolute;left:16px;top:18px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
 .opts{display:grid;gap:8px;margin-top:10px}
-.opt{min-height:48px;text-align:left;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px inherit;cursor:pointer}
-.opt[aria-pressed=true]{border-color:var(--red);background:var(--redbg);font-weight:700}
+.opt{min-height:48px;text-align:left;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--wash);font-weight:700}
 .fb{margin-top:10px;padding:12px;border-radius:12px;background:var(--redbg);display:none}
 .fb.on{display:block}
 details{border:1.5px dashed var(--bronze);border-radius:14px;padding:4px 14px;margin:14px 0}
 summary{cursor:pointer;font-weight:700;color:var(--bronze);min-height:44px;display:flex;align-items:center}
 .myrole{border-left:4px solid var(--bronze);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:14px 0}
 .stack-btn{display:grid;gap:10px;margin-top:18px}
-textarea{width:100%;font:16px/1.6 inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{width:100%;font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 input[type=file]{padding:10px;border-style:dashed}
+#prev[hidden]{display:none}
 #prev{display:block;max-width:100%;max-height:240px;border-radius:12px;margin-top:10px}
 #sendmsg{min-height:1.5em;margin-top:10px}
-.sendcard{border:2px solid var(--red)}
+.sendcard{border:2px solid var(--ink)}
+.stgrid{display:grid;gap:0 32px}
+@media(min-width:900px){.stgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}.stside{position:sticky;top:76px}.sthead{padding:36px 0 26px}}
 </style>
 <section class="view" id="v-station"><div id="stbody"></div></section>
 
 <!-- 認識楊英風 -->
 <style>
+.ph{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--wash);border:1px solid var(--line)}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph .lock,.ph .miss{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;color:var(--soft);font-size:14px}
+.ph .lock b{display:block;font:700 28px "Noto Serif TC",serif;color:var(--red)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px;margin:14px 0}
+.gal figure{margin:0}.gal figcaption{margin-top:6px;font-weight:700}.gal figcaption span{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.portrait{display:grid;gap:18px;align-items:start;margin:8px 0 6px}
+.portrait .ph{aspect-ratio:3/4;max-width:280px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:4px}.duo img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+@media(min-width:700px){.portrait{grid-template-columns:240px minmax(0,1fr)}}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:16px 0}
 .fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.fact b{display:block;font:900 clamp(28px,6vw,36px) "Noto Serif TC",serif;color:var(--red);white-space:nowrap}
+.fact b{display:block;font:900 clamp(28px,6vw,36px) "Noto Serif TC",serif;color:var(--bamboo);white-space:nowrap}
 </style>
 <section class="view" id="v-about"><div class="wrap">
   <h1 style="margin-top:28px">認識楊英風</h1>
-  <p>楊英風（1926–1997）是臺灣很早開始做公共藝術的藝術家。他不只做雕塑，也畫畫、做設計、規劃景觀、拍照。他常說作品要和所在的環境「對話」，所以看他的作品，一定要連旁邊的樹、水、建築一起看。</p>
+  <div class="portrait"><figure style="margin:0"><div class="ph" id="ph-yang"></div><figcaption class="small" id="cap-yang"></figcaption></figure><div>
+  <p>楊英風（1926–1997）是臺灣很早開始做公共藝術的藝術家。他不只做雕塑，也畫畫、做設計、規劃景觀、拍照。他常說作品要和所在的環境「對話」，所以看他的作品，一定要連旁邊的樹、水、建築一起看。</p></div></div>
   <div class="facts">
     <div class="fact"><b>60+ 年</b><span class="small">持續創作的時間</span></div>
     <div class="fact"><b>2,554 件</b><span class="small">留下的作品數量</span></div>
     <div class="fact"><b>14 件</b><span class="small">交大獲贈、散布校園的作品</span></div>
   </div>
-  <div class="card">
+  <h2 style="margin-top:28px">四站作品圖鑑</h2>
+  <p class="small">每完成一站蓋章，就會解鎖那件作品的照片。</p>
+  <div class="gal" id="gal-core"></div>
+  <div class="g2"><div class="card">
+    <div class="duo"><img src="img/yang1970.jpg" alt="1970 年楊英風站在《鳳凰來儀》下方" loading="lazy"><img src="img/phoenix1970.jpg" alt="1970 年大阪萬國博覽會中華民國館前的《鳳凰來儀》" loading="lazy"></div>
+    <p class="small" id="cap-expo">1970 年大阪萬國博覽會</p>
     <h3>他最有名的一隻鳳凰</h3>
     <p>1970 年日本大阪萬國博覽會，中華民國館前立著一座高 7 公尺、寬 9 公尺的《鳳凰來儀》，背後是建築師貝聿銘設計的展館。今天你在交大也會遇見鳳凰，比比看它和你想像中的鳳凰哪裡不一樣。</p>
   </div>
-  <div class="row2">
+  <div class="stack-btn" style="margin-top:14px">
     <a class="btn ghost" href="https://www.yuyuyang.com.tw/yuyuyang.php">楊英風官方網站</a>
     <a class="btn ghost" href="https://artouch.com/art-exhibition/content-143862.html">鳳凰來儀的故事</a>
-  </div>
-  <p style="margin-top:18px"><a class="btn" href="#home">回任務總部</a></p>
+    <a class="btn" href="#home">回任務總部</a>
+  </div></div>
 </div></section>
 
 <!-- 延伸探索 -->
 <style>.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:12px 0}.works span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700}.works span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bronze);margin-right:8px}</style>
 <section class="view" id="v-explore"><div class="wrap">
-  <h1 style="margin-top:28px">延伸探索：其他八件作品</h1>
-  <p>交大共有 14 件楊英風的作品，其中 12 件放在校園裡，今天的任務走了 4 件。提早完成的組別，可以在地圖上找一個銅色小點，用下面三個問題自己分析看看。</p>
-  <div class="works"><span>明月</span><span>水袖</span><span>茁生</span><span>鳳凌霄漢</span><span>南山晨曦</span><span>夢之塔</span><span>龍賦</span><span>祥龍獻瑞</span></div>
-  <p class="small">另外兩件《風調雨順》與《龍嘯太虛》為典藏品，不對外開放。</p>
-  <div class="card">
+  <h1 style="margin-top:28px">延伸探索：其他十件作品</h1>
+  <p>交大共有 14 件楊英風的作品，其中 12 件放在校園裡，今天的任務走了 4 件。下面是另外 8 件校園作品，以及 2 件典藏作品。提早完成的組別，可以在地圖上找一個綠色小點，用下面三個問題自己分析看看。</p>
+  <p class="small" id="ex-note"></p>
+  <div class="gal" id="gal-extra"></div>
+  <h2 style="margin-top:28px">交大典藏：兩件不對外展出的作品</h2>
+  <p class="small">《風調雨順》與《龍嘯太虛》收藏在交大，沒有放在校園裡展出，所以只能在這裡看到。</p>
+  <div class="gal" id="gal-vault"></div>
+  <div class="g2"><div class="card">
     <h3>三個問題，帶著走</h3>
     <ol><li><b>材質</b>：它是用什麼做的？摸起來、看起來給你什麼感覺？</li><li><b>形狀</b>：它像什麼？是具體的東西，還是一種感覺？</li><li><b>場域</b>：它為什麼放在這裡？換個地方會不一樣嗎？</li></ol>
   </div>
+  <div class="stack-btn" style="margin-top:14px">
   <a class="btn ghost" href="https://museum.lib.nycu.edu.tw/?page_id=103">交大博物館：作品介紹</a>
-  <p style="margin-top:12px"><a class="btn" href="#home">回任務總部</a></p>
+  <a class="btn" href="#home">回任務總部</a></div></div>
 </div></section>
 
-<!-- 總結 -->
-<style>
-.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
-.stamp{aspect-ratio:1;border-radius:50%;border:2.5px dashed var(--red);display:grid;place-items:center;text-align:center;font:700 14px/1.2 "Noto Serif TC",serif;color:var(--red);padding:6px}
-.stamp.done{background:var(--red);color:#fff;border-style:solid;transform:rotate(-8deg)}
-.cert{display:none;text-align:center;border:3px double var(--red);border-radius:18px;padding:22px;margin:16px 0}.cert.on{display:block}
-</style>
-<section class="view" id="v-wall"><div class="wrap">
-  <h1 style="margin-top:28px">總結：你的探勘護照</h1>
-  <div class="stamps" id="stamps"></div>
-  <div class="cert" id="cert"><h2>探勘完成</h2><p id="certwho"></p><p>你已經解開交大四處地景的密碼。</p></div>
-  <div class="card">
-    <h3>最後反思（回教室後寫）</h3>
-    <ol><li>四件作品裡，哪一件最「離不開」它所在的地方？為什麼？</li><li>今天之前你經過這些雕塑時，有注意過它們嗎？現在看它們有什麼不同？</li><li>如果請你在自己的學校放一件作品，你會放在哪裡、做成什麼樣子？</li></ol>
-  </div>
-  <div class="card">
-    <h3>成果牆</h3>
-    <p>每組選出一張最滿意的照片，配一句話放上成果牆，再到其他組的作品下留一個問題。</p>
-    <a class="btn" id="walllink" href="#">前往成果牆</a>
-  </div>
-  <button class="btn ghost" type="button" id="reset">清除這支手機上的進度</button>
-</div></section>
-
-<!-- 教師專區 -->
+<!-- 教師專區（帳密由 Apps Script 後台驗證） -->
 <style>
 .tl{list-style:none;padding:0;margin:0}
 .tl li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -250,10 +279,36 @@ input[type=file]{padding:10px;border-style:dashed}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}th{font-family:"Noto Serif TC",serif}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;font-weight:700}}
 </style>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font:900 32px "Noto Serif TC",serif;color:var(--ink)}
+.chk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px dashed var(--red);color:var(--red);font-size:13px;margin-right:4px}
+.chk.on{background:var(--red);color:#fff;border-style:solid}
+#tlogin{max-width:420px}
+</style>
 <section class="view" id="v-teacher"><div class="wrap">
   <h1 style="margin-top:28px">教師專區</h1>
+  <form id="tlogin" class="card" novalidate>
+    <p class="small">請輸入帶隊老師的帳號與密碼。帳密由後台檢查，學生的作答與照片只有登入後才看得到進度。</p>
+    <label for="t-id">帳號</label><input id="t-id" autocomplete="username">
+    <label for="t-pw">密碼</label><input id="t-pw" type="password" autocomplete="current-password">
+    <div style="margin-top:16px"><button class="btn" type="submit" id="t-go">登入</button></div>
+    <p id="t-msg" class="small" role="status" style="min-height:1.5em;margin-top:10px"></p>
+  </form>
+  <div id="tpanel" hidden>
+    <div class="row2" style="max-width:640px;margin-top:8px"><button class="btn" type="button" id="t-refresh">重新整理進度</button><button class="btn ghost" type="button" id="t-out">登出</button></div>
+    <h2 style="margin-top:24px">即時進度</h2>
+    <div class="kpis" id="t-kpis"></div>
+    <div class="g2">
+      <div class="card"><h3>各組蓋章狀況</h3><table><thead><tr><th>組別</th><th>已完成</th></tr></thead><tbody id="t-groups"></tbody></table></div>
+      <div class="card"><h3>最新繳交</h3><table class="stack"><thead><tr><th>時間</th><th>作品</th><th>班級座號</th><th>組別</th></tr></thead><tbody id="t-recent"></tbody></table></div>
+    </div>
+    <div class="row2" style="max-width:640px"><a class="btn ghost" id="t-sheet" href="#">開啟繳交試算表</a><a class="btn ghost" id="t-folder" href="#">開啟照片資料夾</a></div>
+    <h2 style="margin-top:32px">教學指引</h2>
+
   <p>適用國中七至九年級，視覺藝術課或校外教學。一個班分 3–4 人一組，全程約 75 分鐘。</p>
-  <div class="card"><h3>教學流程</h3><ul class="tl">
+  <div class="g2"><div class="card"><h3>教學流程</h3><ul class="tl">
     <li><time>0–10 分</time><span>浩然圖書館前集合、分組、完成報到，說明四種角色</span></li>
     <li><time>10–55 分</time><span>四站任務，各組從不同站出發、順序自選，避免擠在同一處；每站約 10 分鐘，角色每站輪替。《鳳凰來儀》在浩然圖書館內，請事先向圖書館確認團體入館與拍照規定</span></li>
     <li><time>55–60 分</time><span>回程，提早完成的組別做延伸探索</span></li>
@@ -261,9 +316,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px
   </ul></div>
   <div class="card"><h3>評分規準（第一層：作品）</h3>
   <table class="stack"><thead><tr><th>面向</th><th>待加強</th><th>達成</th><th>優秀</th></tr></thead><tbody>
-    <tr><td>觀察具體度</td><td>只寫「很漂亮」</td><td>說出材質或形狀</td><td>指出細節並說明感受</td></tr>
-    <tr><td>拍攝視角</td><td>只拍全景</td><td>符合任務的特寫</td><td>有創意且說得出理由</td></tr>
-    <tr><td>場域連結</td><td>沒提到環境</td><td>提到周圍環境</td><td>解釋作品與場域的關係</td></tr>
+    <tr><td data-l="面向">觀察具體度</td><td data-l="待加強">只寫「很漂亮」</td><td data-l="達成">說出材質或形狀</td><td data-l="優秀">指出細節並說明感受</td></tr>
+    <tr><td data-l="面向">拍攝視角</td><td data-l="待加強">只拍全景</td><td data-l="達成">符合任務的特寫</td><td data-l="優秀">有創意且說得出理由</td></tr>
+    <tr><td data-l="面向">場域連結</td><td data-l="待加強">沒提到環境</td><td data-l="達成">提到周圍環境</td><td data-l="優秀">解釋作品與場域的關係</td></tr>
   </tbody></table></div>
   <div class="card"><h3>三層評估</h3><ol>
     <li><b>作品</b>：各站表單的照片與作答，用上方規準評分。</li>
@@ -272,15 +327,43 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px
   </ol></div>
   <div class="card"><h3>上線前要設定</h3><ol>
     <li>學生在各站頁面直接作答、上傳照片，資料會進老師的 Google 試算表「繳交紀錄」，照片存進雲端硬碟「楊英風任務照片」資料夾。</li>
-    <li>把 Apps Script 網頁應用程式網址貼進網頁程式碼最下方的 <code>LINKS.api</code>。</li>
+    <li>Apps Script 網頁應用程式網址已設定在網站程式碼的 <code>LINKS.api</code>。</li>
     <li>建立一面 Padlet 成果牆，網址貼進 <code>LINKS.wall</code>。</li>
     <li>確認學生的上網方式：學生多半沒有 eduroam 帳號，請改用行動網路或每組開熱點。</li>
-  </ol></div>
+  </ol></div></div>
+
+  </div>
 </div></section>
+
+<!-- 總結 -->
+<style>
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,3vw,32px);margin:16px 0;max-width:640px}
+@media(min-width:900px){.stamp{font-size:18px}}
+.stamp{aspect-ratio:1;border-radius:50%;border:2.5px dashed var(--red);display:grid;place-items:center;text-align:center;font:700 14px/1.2 "Noto Serif TC",serif;color:var(--red);padding:6px}
+.stamp.done{background:var(--red);color:#fff;border-style:solid;transform:rotate(-8deg)}
+.cert{display:none;text-align:center;border:3px double var(--red);border-radius:18px;padding:22px;margin:16px 0}.cert.on{display:block}
+</style>
+<section class="view" id="v-wall"><div class="wrap">
+  <h1 style="margin-top:28px">總結：你的探勘護照</h1>
+  <div class="stamps" id="stamps"></div>
+  <div class="cert" id="cert"><h2>探勘完成</h2><p id="certwho"></p><p>你已經解開交大四處地景的密碼。</p></div>
+  <div class="g2"><div class="card">
+    <h3>最後反思（回教室後寫）</h3>
+    <ol><li>四件作品裡，哪一件最「離不開」它所在的地方？為什麼？</li><li>今天之前你經過這些雕塑時，有注意過它們嗎？現在看它們有什麼不同？</li><li>如果請你在自己的學校放一件作品，你會放在哪裡、做成什麼樣子？</li></ol>
+  </div>
+  <div class="card">
+    <h3>成果牆</h3>
+    <p>每組選出一張最滿意的照片，配一句話放上成果牆，再到其他組的作品下留一個問題。</p>
+    <a class="btn" id="walllink" href="#">前往成果牆</a>
+  </div></div>
+  <button class="btn ghost" type="button" id="reset" style="max-width:420px">清除這支手機上的進度</button>
+</div></section>
+
+
 
 <style>
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .3s;z-index:9;max-width:90vw}
-.toast.on{transform:translateX(-50%) translateY(0)}
+.toast{opacity:0}.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
 </style>
 <div class="toast" id="toast" role="status"></div>
 
@@ -294,6 +377,14 @@ const LINKS = {
   wall: ''   /* Padlet 成果牆網址 */
 };
 const ROLES = ['導航員','攝影師','記錄員','發言人'];
+/* ===== 照片：把照片放進 GitHub 的 img 資料夾，檔名照下面寫；credit 填照片出處 ===== */
+const PHOTOS = {
+  yang: {src: 'img/yang.jpg', credit: ''},          /* 晚年的楊英風；credit 填照片出處 */
+  expo: {credit: ''},                                 /* 1970 大阪萬博兩張照片的出處 */
+  s1: 'img/s1.jpg', s2: 'img/s2.jpg', s3: 'img/s3.jpg', s4: 'img/s4.jpg',
+  extra: ['img/e1.jpg','img/e2.jpg','img/e3.jpg','img/e4.jpg','img/e5.jpg','img/e6.jpg','img/e7.jpg','img/e8.jpg'],
+  vault: ['img/c1.jpg','img/c2.jpg']   /* 典藏：風調雨順、龍嘯太虛 */
+};
 const ST = [
  {id:'s1',name:'緣慧潤生',place:'浩然圖書館前廣場',note:'最好找的一站',
   intro:'請先不要急著拍照。繞著作品走一圈，聽聽周圍的聲音，仔細看它的形狀與材質。',
@@ -386,7 +477,7 @@ function renderStation(i) {
   $('#stbody').innerHTML = `
   <div class="sthead"><div class="wrap"><div class="kicker">站點 ${n}・已蓋章 ${state.done.length} / 4</div><h1>《${s.name}》</h1>
     <div class="place"><span class="pill">${s.place}</span><span class="pill">${s.note}</span></div></div></div>
-  <div class="wrap">
+  <div class="wrap"><div class="stgrid"><div class="stmain">
     ${s.draft ? '<p class="small" style="margin-top:12px">本站題目為草稿，實地確認後再修改。</p>' : ''}
     ${role ? `<div class="myrole">這一站你是 <b>${role}</b></div>` : '<div class="myrole">還沒報到？<a href="#checkin">先報到</a>，就會知道每站輪到你當什麼角色。</div>'}
     <p style="margin-top:14px">${s.intro}</p>
@@ -396,6 +487,7 @@ function renderStation(i) {
     <div class="card task"><span class="tn">2</span><h3>${s.photo.t}</h3><p>${s.photo.d}</p><p class="small">提示：${s.photo.tip}</p></div>
     <div class="card task"><span class="tn">3</span><h3>換位思考</h3><p>${s.think.q}</p><p class="small">想一想：${s.think.hint}</p></div>
     <details id="hint"><summary>卡住了？點我拿觀察線索</summary><p>${s.clue}</p></details>
+    </div><aside class="stside">
     <form class="card sendcard" id="subform" novalidate>
       <h3>送出本站紀錄</h3>
       <p class="small">建議由本站的記錄員，用一支手機送出全組的答案。</p>
@@ -405,13 +497,14 @@ function renderStation(i) {
       <img id="prev" alt="照片預覽" hidden>
       <label for="ans">任務 3：你們的想法</label>
       <textarea id="ans" rows="5" placeholder="寫下你們的觀察和理由…"></textarea>
-      <div style="margin-top:14px"><button class="btn" type="submit" id="send">送出並蓋章</button></div>
+      <div style="margin-top:14px"><button class="btn seal" type="submit" id="send">送出並蓋章</button></div>
       <p id="sendmsg" role="status"></p>
     </form>
     <div class="stack-btn">
       ${left.length ? left.map(x => `<a class="btn ghost" href="#${x.id}">還沒去：《${x.name}》</a>`).join('') : '<a class="btn ghost" href="#wall">看我的探勘護照</a>'}
       <a class="btn ghost" href="#home">回任務總部</a>
     </div>
+    </aside></div>
   </div>`;
   $('#stbody').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
     $('#stbody').querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
@@ -461,6 +554,58 @@ async function submitStation(s) {
     msg.textContent = err.message === 'noapi' ? '老師還沒設定繳交後台，暫時無法送出。' : err.message === 'photo' ? '這張照片讀不出來，請換一張或重新拍攝。' : '送出失敗，可能是網路不穩。內容還在，請確認網路後再按一次。';
   }
 }
+function photo(box, src, alt, locked, lockText) {
+  box.textContent = '';
+  if (locked) { const d = document.createElement('div'); d.className = 'lock'; d.innerHTML = '<span><b>未解鎖</b></span>'; d.firstChild.append(lockText); box.append(d); return; }
+  const img = new Image(); img.alt = alt; img.loading = 'lazy';
+  img.onerror = () => { box.textContent = ''; const m = document.createElement('div'); m.className = 'miss'; m.textContent = '照片待補'; box.append(m); };
+  img.src = src; box.append(img);
+}
+function figure(name, sub, src, locked, lockText) {
+  const f = document.createElement('figure'), b = document.createElement('div'), c = document.createElement('figcaption'), sp = document.createElement('span');
+  b.className = 'ph'; c.textContent = '《' + name + '》'; sp.textContent = sub; c.append(sp); f.append(b, c);
+  photo(b, src, name, locked, lockText); return f;
+}
+function renderAbout() {
+  photo($('#ph-yang'), PHOTOS.yang.src, '楊英風', false);
+  $('#cap-yang').textContent = PHOTOS.yang.credit ? '照片來源：' + PHOTOS.yang.credit : '';
+  $('#cap-expo').textContent = '1970 年大阪萬國博覽會' + (PHOTOS.expo.credit ? '・照片來源：' + PHOTOS.expo.credit : '');
+  const g = $('#gal-core'); g.textContent = '';
+  ST.forEach(s => g.append(figure(s.name, s.place, PHOTOS[s.id], !state.done.includes(s.id), '完成這一站就能看到')));
+}
+const EXTRA_NAMES = ['明月','水袖','茁生','鳳凌霄漢','南山晨曦','夢之塔','龍賦','祥龍獻瑞'];
+function renderExplore() {
+  const all = ST.every(s => state.done.includes(s.id)), g = $('#gal-extra'); g.textContent = '';
+  $('#ex-note').textContent = all ? '你已集滿四枚印章，十件作品的照片都解鎖了。' : `集滿四枚印章就能解鎖這十件作品的照片（目前 ${state.done.length} / 4）。`;
+  EXTRA_NAMES.forEach((n, i) => g.append(figure(n, '延伸探索作品', PHOTOS.extra[i], !all, '集滿四枚印章解鎖')));
+  const v = $('#gal-vault'); v.textContent = '';
+  ['風調雨順', '龍嘯太虛'].forEach((n, i) => v.append(figure(n, '交大典藏・不對外展出', PHOTOS.vault[i], !all, '集滿四枚印章解鎖')));
+}
+let tcred = null;
+async function teacherLoad() {
+  const r = await fetch(LINKS.api, {method: 'POST', body: JSON.stringify({type: 'teacher', id: tcred.id, pw: tcred.pw})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'fail');
+  const k = [['報到人數', j.checkins], ['繳交筆數', j.total]].concat(ST.map(s => ['《' + s.name + '》', j.byStation[s.id] || 0]));
+  $('#t-kpis').innerHTML = k.map(([a, b]) => `<div class="kpi"><b>${esc(b)}</b><span class="small">${esc(a)}</span></div>`).join('');
+  $('#t-groups').innerHTML = j.groups.length ? j.groups.map(([g, ss]) => `<tr><td>${esc(g)}</td><td>${ST.map((s, i) => `<span class="chk${ss.includes(s.id) ? ' on' : ''}" title="${esc(s.name)}">${i + 1}</span>`).join('')}</td></tr>`).join('') : '<tr><td colspan="2" class="small">還沒有繳交資料</td></tr>';
+  $('#t-recent').innerHTML = j.recent.length ? j.recent.map(r => `<tr><td data-l="時間">${esc(r[0])}</td><td data-l="作品">${esc(r[1])}</td><td data-l="班級座號">${esc(r[2])}</td><td data-l="組別">${esc(r[3])}</td></tr>`).join('') : '<tr><td colspan="4" class="small">還沒有繳交資料</td></tr>';
+  if (/^https:\/\//.test(j.sheet)) $('#t-sheet').href = j.sheet;
+  if (/^https:\/\//.test(j.folder)) $('#t-folder').href = j.folder;
+}
+$('#tlogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#t-msg'), btn = $('#t-go');
+  tcred = {id: $('#t-id').value.trim(), pw: $('#t-pw').value};
+  if (!tcred.id || !tcred.pw) { msg.textContent = '請輸入帳號和密碼。'; return; }
+  if (!LINKS.api) { msg.textContent = '尚未設定後台網址。'; return; }
+  btn.disabled = true; btn.textContent = '登入中…'; msg.textContent = '';
+  try { await teacherLoad(); $('#tlogin').hidden = true; $('#tpanel').hidden = false; $('#t-pw').value = ''; }
+  catch (err) { tcred = null; msg.textContent = err.message === 'auth' ? '帳號或密碼不正確。' : '無法連線到後台，請確認網路後再試。'; }
+  finally { btn.disabled = false; btn.textContent = '登入'; }
+});
+$('#t-refresh').addEventListener('click', async () => { const b = $('#t-refresh'); b.textContent = '更新中…'; try { await teacherLoad(); toast('進度已更新'); } catch (e) { toast('更新失敗，請再試一次'); } b.textContent = '重新整理進度'; });
+$('#t-out').addEventListener('click', () => { tcred = null; $('#tpanel').hidden = true; $('#tlogin').hidden = false; location.hash = 'home'; });
 function renderWall() {
   $('#stamps').innerHTML = ST.map(s => `<div class="stamp${state.done.includes(s.id) ? ' done' : ''}">${s.name}</div>`).join('');
   const all = ST.every(s => state.done.includes(s.id));
@@ -473,9 +618,12 @@ function route() {
   const view = i >= 0 ? 'station' : (document.getElementById('v-' + h) ? h : 'home');
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('cur', a.getAttribute('href') === '#' + (i >= 0 ? 'home' : view)));
+  const cur = document.querySelector('.nav a.cur'); if (cur) cur.parentNode.scrollLeft = cur.offsetLeft - 16;
   if (view === 'home') renderHome();
   if (view === 'station') renderStation(i);
   if (view === 'wall') renderWall();
+  if (view === 'about') renderAbout();
+  if (view === 'explore') renderExplore();
   window.scrollTo(0, 0);
 }
 $('#ckform').addEventListener('submit', e => {
