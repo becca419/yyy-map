@@ -165,6 +165,7 @@ select,input{width:100%;min-height:48px;font:16px "Noto Sans TC",system-ui,sans-
 <section class="view" id="v-checkin"><div class="wrap">
   <h1 style="margin-top:28px">探勘員報到</h1>
   <p>只要填班級、座號和組別，不用寫名字。<b>同一組的人，班級和組別要填得一模一樣</b>：只要組裡有人送出某一站，全組的手機都會自動蓋章、換角色。</p>
+  <p id="ck-now" class="small" hidden></p>
   <div class="g2"><form id="ckform" class="card">
     <label for="ck-class">班級</label><input id="ck-class" inputmode="numeric" placeholder="只填數字，例如 803" autocomplete="off" required>
     <label for="ck-seat">座號</label><input id="ck-seat" inputmode="numeric" placeholder="例如 12" autocomplete="off" required>
@@ -429,6 +430,8 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 let state = {done:[], who:null};
 try { state = Object.assign(state, JSON.parse(localStorage.getItem('nycu-yyy') || '{}')); } catch(e) {}
 const save = () => { try { localStorage.setItem('nycu-yyy', JSON.stringify(state)); } catch(e) {} };
+/* 報到超過 12 小時就自動清除，避免共用裝置沿用上一位學生的身分 */
+if (state.who && (!state.at || Date.now() - state.at > 12 * 3600 * 1000)) { state = {done: [], who: null}; save(); }
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); };
 const setLink = (el, url, off) => { if (url) { el.href = url; el.removeAttribute('aria-disabled'); } else { el.href = '#'; el.setAttribute('aria-disabled','true'); if (off) el.textContent = off; } };
 
@@ -476,6 +479,7 @@ $('#locate').addEventListener('click', () => {
 });
 function renderHome() {
   $('#who').textContent = state.who ? `探勘員 ${state.who.cls} 班 ${state.who.seat} 號・${state.who.group}` : '尚未報到的探勘員';
+  if (state.who) { const a = document.createElement('a'); a.href = '#checkin'; a.textContent = '不是你？重新報到'; a.style.cssText = 'margin-left:8px;color:var(--bamboo);font-weight:700'; $('#who').append(a); }
   $('#stlist').innerHTML = ST.map((s, i) => { const d = state.done.includes(s.id);
     return `<a class="st${d ? ' done' : ''}" href="#${s.id}"><span class="no">${d ? '✓' : i + 1}</span><span><b>${s.name}</b><span>${s.place}</span></span><i>${d ? '已蓋章' : '出發'}</i></a>`; }).join('');
   drawMap();
@@ -662,14 +666,18 @@ function route(keepScroll) {
   if (view === 'station') renderStation(i);
   if (view === 'wall') renderWall();
   if (view === 'about') renderAbout();
+  if (view === 'checkin') { const n = $('#ck-now'); n.hidden = !state.who; if (state.who) n.textContent = `這支手機目前登記為 ${state.who.cls} 班 ${state.who.seat} 號・${state.who.group}。換人使用請重新填寫，舊的蓋章紀錄會一起清除。`; }
   if (view === 'explore') renderExplore();
   if (!keepScroll) { window.scrollTo(0, 0); syncGroup(); }
 }
 $('#ckform').addEventListener('submit', e => {
   e.preventDefault();
+  const prevWho = state.who;
   const digits = v => { const t = v.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/\s/g, ''); return (t.match(/\d+/g) || []).join('') || t; };
   state.who = {cls: digits($('#ck-class').value), seat: digits($('#ck-seat').value), group: $('#ck-group').value, role: $('#ck-role').value};
   if (!state.who.cls || !state.who.seat) { toast('請填寫班級和座號'); return; }
+  if (!prevWho || prevWho.cls !== state.who.cls || prevWho.group !== state.who.group || prevWho.seat !== state.who.seat) state.done = [];
+  state.at = Date.now();
   save(); toast('報到完成，出發吧！'); location.hash = 'home';
   syncGroup(true);
   if (LINKS.api) post({type: 'checkin', cls: state.who.cls, seat: state.who.seat, group: state.who.group, role: ROLES[Number(state.who.role)]}).catch(() => {});
