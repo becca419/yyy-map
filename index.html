@@ -150,6 +150,7 @@ a{color:var(--bamboo)}p{margin:.4em 0 .8em}
   <div class="wrap">
     <h2 style="margin-top:32px">四站任務</h2>
     <p class="small">全程約 45 分鐘，3–4 人一組。各組可以從任何一站開始，順序自己決定，四站都蓋到章就完成。每站都做三件事：觀察、拍攝、換位思考。</p>
+    <a class="card" id="pre-remind" href="#pretest" hidden style="text-decoration:none;color:var(--ink);border:2px solid var(--ink)"><b>出發前，先做 3 分鐘小測驗</b><br><span class="small">寫下你現在怎麼看雕塑，走完四站後再比較自己的改變。</span></a>
     <div class="stations" id="stlist"></div>
   </div>
 </section>
@@ -165,6 +166,17 @@ select,input{width:100%;min-height:48px;font:16px "Noto Sans TC",system-ui,sans-
 <section class="view" id="v-checkin"><div class="wrap">
   <h1 style="margin-top:28px">探勘員報到</h1>
   <p>只要填班級、座號和組別，不用寫名字。<b>同一組的人，班級和組別要填得一模一樣</b>：只要組裡有人送出某一站，全組的手機都會自動蓋章、換角色。</p>
+  <div class="card" style="border:2px solid var(--ink)">
+    <h3>出發前請記得</h3>
+    <ul style="margin:0;padding-left:20px;line-height:1.8">
+      <li>全組一起行動，不要單獨離隊。</li>
+      <li>邊走邊看手機很危險：要看地圖或作答，先停下來、靠邊站。</li>
+      <li>過馬路、經過停車場時注意車輛。</li>
+      <li>雕塑可以靠近看，但不要攀爬、敲打或站上底座。</li>
+      <li>圖書館內放低音量，拍照不開閃光燈。</li>
+      <li>依老師說明的時間回到集合點。</li>
+    </ul>
+  </div>
   <p id="ck-now" class="small" hidden></p>
   <div class="g2"><form id="ckform" class="card">
     <label for="ck-class">班級</label><input id="ck-class" inputmode="numeric" placeholder="只填數字，例如 803" autocomplete="off" required>
@@ -201,6 +213,14 @@ details{border:1.5px dashed var(--bronze);border-radius:14px;padding:4px 14px;ma
 summary{cursor:pointer;font-weight:700;color:var(--bronze);min-height:44px;display:flex;align-items:center}
 .myrole{border-left:4px solid var(--bronze);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:14px 0}
 .stack-btn{display:grid;gap:10px;margin-top:18px}
+.donecard{max-width:760px;margin:24px auto 0}
+.donehead{display:flex;align-items:center;gap:18px;margin-bottom:8px}
+.bigstamp{width:92px;height:92px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;font:900 17px/1.2 "Noto Serif TC",serif;transform:rotate(-8deg);animation:stampin .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stampin{from{transform:scale(1.8) rotate(-24deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+.mine{border-left:4px solid var(--soft);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;white-space:pre-wrap}
+.expert{border-left:4px solid var(--bamboo);padding:12px 14px;background:var(--card);border-radius:0 12px 12px 0}
+.prog{display:flex;gap:8px;margin:10px 0}.prog span{width:34px;height:34px;border-radius:50%;border:2px dashed var(--red);display:grid;place-items:center;color:var(--red);font-weight:700}.prog span.on{background:var(--red);border-style:solid;color:#fff}
+.donebanner{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--wash);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .facts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 0}
 .facts2 div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .facts2 dt{font-size:13px;color:var(--soft)}.facts2 dd{margin:0;font-weight:700}
@@ -318,7 +338,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px
     <li><time>0–10 分</time><span>浩然圖書館前集合、分組、完成報到，說明四種角色</span></li>
     <li><time>10–55 分</time><span>四站任務，各組從不同站出發、順序自選，避免擠在同一處；每站約 10 分鐘，角色每站輪替。《鳳凰來儀》在浩然圖書館內，請事先向圖書館確認團體入館與拍照規定</span></li>
     <li><time>55–60 分</time><span>回程，提早完成的組別做延伸探索</span></li>
-    <li><time>60–75 分</time><span>回教室：成果牆互評、最後反思、後測</span></li>
+    <li><time>60–75 分</time><span>回教室：成果牆互評，每人在總結頁完成後測與最後反思（出發前每人先做前測）</span></li>
   </ul></div>
   <div class="card"><h3>評分規準（第一層：作品）</h3>
   <table class="stack"><thead><tr><th>面向</th><th>待加強</th><th>達成</th><th>優秀</th></tr></thead><tbody>
@@ -341,6 +361,27 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px
   </div>
 </div></section>
 
+<!-- 出發前小測驗 -->
+<style>
+.testfig img{width:100%;max-height:360px;object-fit:cover;border-radius:16px;display:block}
+.testform textarea{margin-bottom:4px}
+#pre-remind{display:block}#pre-remind[hidden]{display:none}
+</style>
+<section class="view" id="v-pretest"><div class="wrap">
+  <h1 style="margin-top:28px">出發前小測驗</h1>
+  <p>這不是考試，沒有標準答案，大約 3 分鐘。先寫下你現在怎麼看一件雕塑；走完四站後還會再看另一件作品，比較看看自己的改變。<b>每個人各自作答</b>。</p>
+  <div class="g2">
+    <figure class="testfig" style="margin:0"><img src="img/c1.jpg" alt="楊英風的不鏽鋼作品《風調雨順》"><figcaption class="small" style="margin-top:6px">楊英風《風調雨順》，交大典藏，平常不對外展出</figcaption></figure>
+    <form class="card testform" id="preform" novalidate>
+      <label for="pre-a">1. 你覺得它是用什麼材質做的？看起來、摸起來會是什麼感覺？</label><textarea id="pre-a" rows="2"></textarea>
+      <label for="pre-b">2. 它的形狀讓你聯想到什麼？給你什麼感覺？</label><textarea id="pre-b" rows="2"></textarea>
+      <label for="pre-c">3. 如果要把它放在校園裡，你會放在哪裡？為什麼？</label><textarea id="pre-c" rows="2"></textarea>
+      <div style="margin-top:14px"><button class="btn" type="submit" id="pre-send">送出，開始探勘</button></div>
+      <p class="small" id="pre-msg" role="status" style="min-height:1.5em;margin-top:8px"></p>
+    </form>
+  </div>
+</div></section>
+
 <!-- 總結 -->
 <style>
 .stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,3vw,32px);margin:16px 0;max-width:640px}
@@ -353,10 +394,25 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px
   <h1 style="margin-top:28px">總結：你的探勘護照</h1>
   <div class="stamps" id="stamps"></div>
   <div class="cert" id="cert"><h2>探勘完成</h2><p id="certwho"></p><p>你已經解開交大四處地景的密碼。</p></div>
-  <div class="g2"><div class="card">
-    <h3>最後反思（回教室後寫）</h3>
-    <ol><li>四件作品裡，哪一件最「離不開」它所在的地方？為什麼？</li><li>今天之前你經過這些雕塑時，有注意過它們嗎？現在看它們有什麼不同？</li><li>如果請你在自己的學校放一件作品，你會放在哪裡、做成什麼樣子？</li></ol>
-  </div>
+  <div class="card" id="post-lock"><h3>走完四站後的小測驗與反思</h3><p class="small" id="post-lock-msg">集滿四枚印章後，這裡會打開最後的小測驗。</p></div>
+  <form class="card testform" id="postform" novalidate hidden>
+    <h3>最後一站：再看一件作品</h3>
+    <p>走完四站，再用同樣的問題看看另一件你沒看過的作品。<b>每個人各自作答</b>，大約 5 分鐘。</p>
+    <div class="g2">
+      <figure class="testfig" style="margin:0 0 12px"><img src="img/c2.jpg" alt="楊英風的不鏽鋼作品《龍嘯太虛》"><figcaption class="small" style="margin-top:6px">楊英風《龍嘯太虛》，交大典藏，平常不對外展出</figcaption></figure>
+      <div>
+        <label for="post-a">1. 你覺得它是用什麼材質做的？看起來、摸起來會是什麼感覺？</label><textarea id="post-a" rows="2"></textarea>
+        <label for="post-b">2. 它的形狀讓你聯想到什麼？給你什麼感覺？</label><textarea id="post-b" rows="2"></textarea>
+        <label for="post-c">3. 如果要把它放在校園裡，你會放在哪裡？為什麼？</label><textarea id="post-c" rows="2"></textarea>
+      </div>
+    </div>
+    <h3 style="margin-top:18px">最後反思</h3>
+    <label for="post-r1">4. 四件作品裡，哪一件最「離不開」它所在的地方？為什麼？</label><textarea id="post-r1" rows="2"></textarea>
+    <label for="post-r2">5. 和出發前比起來，你現在看雕塑的方式有什麼不同？</label><textarea id="post-r2" rows="2"></textarea>
+    <div style="margin-top:14px"><button class="btn" type="submit" id="post-send">送出</button></div>
+    <p class="small" id="post-msg" role="status" style="min-height:1.5em;margin-top:8px"></p>
+  </form>
+  <div class="g2">
   <div class="card">
     <h3>成果牆</h3>
     <p>每組選出一張最滿意的照片，配一句話放上成果牆，再到其他組的作品下留一個問題。</p>
@@ -380,7 +436,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px
 const LINKS = {
   map: 'https://www.google.com/maps/d/viewer?mid=1cP7mJgRmMe6arXUcTWNBlhFelCPNjYY',
   api: 'https://script.google.com/macros/s/AKfycbxo-H9Q7V52vxyEC64euj4euk26ld9QxXjFEVze3D_a7w8o3x5cY27gG-ocYHKbz8B_/exec',   /* Apps Script 網頁應用程式網址（結尾是 /exec） */
-  wall: ''   /* Padlet 成果牆網址 */
+  wall: 'https://padlet.com/pyx241/padlet-s026hxreg9nunwab3q31'   /* Padlet 成果牆網址 */
 };
 const ROLES = ['導航員','攝影師','記錄員','發言人'];
 /* ===== 照片：把照片放進 GitHub 的 img 資料夾，檔名照下面寫；credit 填照片出處 ===== */
@@ -399,7 +455,8 @@ const ST = [
   story:'1996 年交大建校一百年，楊英風為交大量身設計了這件作品，它也是交大校園裡的第一件大師雕塑。他刻意不做階梯和高台，讓八件不鏽鋼直接站在廣場上，人可以從中間穿過，鏡面映出天空、樹木、建築和來往的人。這種讓作品和環境融成一體的做法，楊英風稱為「景觀雕塑」。作品名稱寓意把握因緣、讓萬物生生不息。',
   photo:{t:'鏡子裡的交大',d:'拍一張照片，讓鏡面裡同時出現「天空」和「交大的建築或樹」，讓人一看就知道這面鏡子屬於這個校園。',tip:'曲面鏡會把影像拉長、彎曲，換幾個高度試試；也可以請同學走進畫面，成為作品的一部分。'},
   think:{q:'如果把這件作品搬進美術館的白色展間，鏡面裡只剩白牆，它還是同一件作品嗎？為什麼楊英風要讓作品「借用」周圍的風景？',hint:'想想剛剛在鏡面裡看到的東西，哪些是楊英風做的，哪些是校園給的。'},
-  clue:'楊英風提出「景觀雕塑」：雕塑不只是一個物件，而是和環境、和人一起組成的風景。'},
+  clue:'楊英風提出「景觀雕塑」：雕塑不只是一個物件，而是和環境、和人一起組成的風景。',
+  expert:'楊英風刻意不做台座和階梯，讓八件不鏽鋼直接站在廣場上，人可以從中間穿過，鏡面映出天空、樹木和來往的人。對他來說，雕塑不只是一個物件，而是和環境、和人一起組成的「景觀雕塑」：周圍的景物一變，作品也跟著變。'},
  {id:'s2',name:'鳳凰來儀',place:'浩然圖書館內（二樓大門口）',note:'室內站：小聲討論、拍照不開閃光燈',
   facts:[['原作','1970 年大阪萬國博覽會'],['材質','鋼板彎折拼接，上紅漆'],['題名出處','古書《尚書》「鳳皇來儀」'],['寓意','歡樂、迎賓、吉祥']],
   intro:'進到圖書館請放低音量。先站遠一點看整體的動勢，再走近看鋼板是怎麼彎折、拼接在一起的。',
@@ -407,7 +464,8 @@ const ST = [
   story:'1970 年日本大阪舉辦萬國博覽會，楊英風為中華民國館前設計了高約 7 公尺的《鳳凰來儀》。他用工業鋼板拼出鳳凰，全身漆成喜氣的紅色，表現歡樂、迎賓的意思，被看作傳統圖騰和現代工業材質結合的代表作。題名出自古書《尚書》，形容鳳凰飛來、姿態優美，是好事將至的預兆。你眼前這隻，是後來設置在交大圖書館的鳳凰。',
   photo:{t:'起飛的瞬間',d:'繞作品走一圈，找出「鳳凰最像正要起飛」的角度拍下來。',tip:'讓頭部或尾羽的線條斜斜地穿過畫面，動感會更強；記得關掉閃光燈。'},
   think:{q:'五十多年前，楊英風在國際博覽會上用一隻紅色鳳凰迎接世界各國的客人。如果今天要你選一種動物或圖案代表臺灣，你會選什麼？會用什麼顏色和材質來做？',hint:'想想鳳凰的紅色和工業鋼板，各自讓人聯想到什麼。'},
-  clue:'紅色在傳統裡代表喜慶，鋼板代表現代工業。楊英風把「傳統」和「現代」放進同一件作品裡。'},
+  clue:'紅色在傳統裡代表喜慶，鋼板代表現代工業。楊英風把「傳統」和「現代」放進同一件作品裡。',
+  expert:'鳳凰在傳統裡象徵吉祥。楊英風用現代工業的鋼板拼出這隻傳統神鳥，漆上喜氣的紅色，1970 年在大阪萬國博覽會迎接世界各國的客人，讓「傳統」和「現代」在同一件作品裡相遇。'},
  {id:'s3',name:'正氣',place:'浩然圖書館東側',note:'仔細看表面的紋路，請勿攀爬',
   facts:[['材質','銅鑄'],['造型','碑碣（古代石碑）'],['系列','太魯閣山水系列'],['由來','交大校友會捐贈']],
   intro:'「正氣」是看不見的精神。先站遠看它的整體形狀，再走近，用眼睛仔細看表面的每一道紋路。',
@@ -415,7 +473,8 @@ const ST = [
   story:'楊英風在花蓮太魯閣看到臺灣山脈拔地而起的陡峭山壁，覺得只有「正氣磅礡」才能形容那股氣勢。他用銅鑄出方正直立的石碑造型，正面是像山水畫「斧劈皴」一樣的刀斧線條，表現山壁的力量；旁邊再加上柔和的雲紋，代表剛柔並濟。這件作品是交大校慶時，由校友會捐贈給學校的。',
   photo:{t:'剛與柔',d:'找出「銳利的斧劈線條」和「彎曲的雲紋」同時出現的地方，拍一張特寫。',tip:'太陽從側面照過來時，紋路的陰影最清楚；可以蹲低，讓紋路斜斜地延伸過畫面。'},
   think:{q:'楊英風用山壁般的石碑表現「正氣」。如果要你用一個形狀表現一種看不見的品格（例如勇氣、溫柔或誠實），你會怎麼設計？為什麼？',hint:'想想方正、銳利、彎曲、圓潤的形狀，各自給人什麼感覺。'},
-  clue:'「斧劈皴」是中國山水畫畫岩石的一種筆法，看起來像用斧頭劈出來的痕跡。'},
+  clue:'「斧劈皴」是中國山水畫畫岩石的一種筆法，看起來像用斧頭劈出來的痕跡。',
+  expert:'楊英風在太魯閣看到拔地而起的山壁，覺得只有「正氣磅礡」能形容。他用方正的石碑造型表現凜然，用斧劈線條表現力量，再加上柔和的雲紋：剛柔並濟，才是他心中的正氣。'},
  {id:'s4',name:'海鷗',place:'工程四館與工程五館之間',note:'記得先閉眼聽 30 秒',
   facts:[['原作','1967 年'],['材質','銅鑄'],['尺寸','高約 4 公尺'],['由來','1999 年楊英風藝術教育基金會贈送']],
   intro:'先放下手機，閉上眼睛聽 30 秒周圍的聲音，再睜開眼睛看這隻海鷗。',
@@ -423,7 +482,8 @@ const ST = [
   story:'《海鷗》的原作完成於 1967 年。楊英風用像毛筆線描一樣的手法，簡化出展翅的海鷗；下方的海浪借用了商朝青銅器上的紋飾。他為這件作品寫下「我是天地一沙鷗」，象徵以天下為家的胸襟和不斷追求理想。1999 年交大和楊英風藝術教育基金會合作成立楊英風藝術研究中心，基金會把這隻海鷗送給交大作為紀念。',
   photo:{t:'讓海鷗飛起來',d:'蹲低往上拍，讓海鷗的翅膀衝進天空，拍出它正在飛的感覺。',tip:'讓天空佔畫面一大半，翅膀尖端朝向畫面空白的那一邊，會更有「飛出去」的感覺。'},
   think:{q:'這隻海鷗離海很遠，站在大學校園裡。楊英風說海鷗象徵「天下為家、追求理想」。你覺得把它送給一所大學，是想對在這裡讀書的人說什麼？',hint:'想想大學生畢業後，會「飛」去哪裡。'},
-  clue:'商朝青銅器上常有方方正正、一圈圈迴旋的「回紋」，楊英風很喜歡把古代紋飾用在現代雕塑上。'}
+  clue:'商朝青銅器上常有方方正正、一圈圈迴旋的「回紋」，楊英風很喜歡把古代紋飾用在現代雕塑上。',
+  expert:'楊英風用簡化的線條表現海鷗凌越浪花的姿態，又借用商朝青銅器的回紋來表現浪濤。他把海鷗看成以天下為家、不斷追求理想的象徵；放在大學校園裡，也可以看成是在祝福學生將來飛向更遠的地方。'}
 ];
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -486,6 +546,7 @@ function renderHome() {
   $('#stlist').innerHTML = ST.map((s, i) => { const d = state.done.includes(s.id);
     return `<a class="st${d ? ' done' : ''}" href="#${s.id}"><span class="no">${d ? '✓' : i + 1}</span><span><b>${s.name}</b><span>${s.place}</span></span><i>${d ? '已蓋章' : '出發'}</i></a>`; }).join('');
   drawMap();
+  $('#pre-remind').hidden = !state.who || !!state.pre;
   if (map) { ST.forEach((s, i) => marks[s.id].setIcon(coreIcon(s, i))); setTimeout(() => map.invalidateSize(), 50); }
 }
 function renderStation(i) {
@@ -498,6 +559,7 @@ function renderStation(i) {
   <div class="sthead"><div class="wrap"><div class="kicker">站點 ${n}・已蓋章 ${state.done.length} / 4</div><h1>《${s.name}》</h1>
     <div class="place"><span class="pill">${s.place}</span><span class="pill">${s.note}</span></div></div></div>
   <div class="wrap"><div class="stgrid"><div class="stmain">
+    ${state.done.includes(s.id) ? `<details class="donebanner"><summary style="color:var(--ink)">本站已蓋章・點開看楊英風的用意</summary><p style="margin:8px 0 0">${s.expert}</p></details>` : ''}
     ${role ? `<div class="myrole">這一站你是 <b>${role}</b></div>` : '<div class="myrole">還沒報到？<a href="#checkin">先報到</a>，就會知道每站輪到你當什麼角色。</div>'}
     <dl class="facts2">${s.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p style="margin-top:14px">${s.intro}</p>
@@ -535,6 +597,7 @@ function renderStation(i) {
   $('#hint').addEventListener('toggle', () => { if ($('#hint').open) hint = true; });
   $('#photo').addEventListener('change', () => { const f = $('#photo').files[0], p = $('#prev'); if (f) { p.src = URL.createObjectURL(f); p.hidden = false; } });
   $('#subform').addEventListener('submit', e => { e.preventDefault(); submitStation(s); });
+  keepDraft($('#ans'), 'draft-' + s.id);
 
 }
 let pick = '', hint = false, opened = 0;
@@ -568,8 +631,8 @@ async function submitStation(s) {
     await post({type: 'submit', station: s.id, stationName: s.name, cls: state.who?.cls || '', seat: state.who?.seat || '', group: state.who?.group || '',
       role: state.who ? ROLES[(Number(state.who.role) + k) % 4] : '', quiz: pick, think, photo, hint, seconds: Math.round((Date.now() - opened) / 1000)});
     if (!state.done.includes(s.id)) { state.done.push(s.id); save(); }
-    toast(`送出成功，《${s.name}》蓋章完成！`);
-    location.hash = ST.every(x => state.done.includes(x.id)) ? 'wall' : 'home';
+    try { sessionStorage.removeItem('draft-' + s.id); } catch (e) {}
+    renderDone(s, pick, think);
   } catch (err) {
     btn.disabled = false; btn.textContent = '送出並蓋章';
     msg.textContent = err.message === 'noapi' ? '老師還沒設定繳交後台，暫時無法送出。' : err.message === 'photo' ? '這張照片讀不出來，請換一張或重新拍攝。' : '送出失敗，可能是網路不穩。內容還在，請確認網路後再按一次。';
@@ -607,7 +670,7 @@ async function teacherLoad() {
   const r = await fetch(LINKS.api, {method: 'POST', body: JSON.stringify({type: 'teacher', id: tcred.id, pw: tcred.pw})});
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'fail');
-  const k = [['報到人數', j.checkins], ['繳交筆數', j.total]].concat(ST.map(s => ['《' + s.name + '》', j.byStation[s.id] || 0]));
+  const k = [['報到人數', j.checkins], ['前測完成', j.pre ?? 0], ['後測完成', j.post ?? 0], ['繳交筆數', j.total]].concat(ST.map(s => ['《' + s.name + '》', j.byStation[s.id] || 0]));
   $('#t-kpis').innerHTML = k.map(([a, b]) => `<div class="kpi"><b>${esc(b)}</b><span class="small">${esc(a)}</span></div>`).join('');
   $('#t-groups').innerHTML = j.groups.length ? j.groups.map(([g, ss]) => `<tr><td>${esc(g)}</td><td>${ST.map((s, i) => `<span class="chk${ss.includes(s.id) ? ' on' : ''}" title="${esc(s.name)}">${i + 1}</span>`).join('')}</td></tr>`).join('') : '<tr><td colspan="2" class="small">還沒有繳交資料</td></tr>';
   $('#t-recent').innerHTML = j.recent.length ? j.recent.map(r => `<tr><td data-l="時間">${esc(r[0])}</td><td data-l="作品">${esc(r[1])}</td><td data-l="班級座號">${esc(r[2])}</td><td data-l="組別">${esc(r[3])}</td></tr>`).join('') : '<tr><td colspan="4" class="small">還沒有繳交資料</td></tr>';
@@ -645,6 +708,7 @@ async function syncGroup(force) {
     if (gained.length) toast(`已同步本組進度：${gained.map(id => '《' + ST.find(s => s.id === id).name + '》').join('、')}蓋章完成`);
     const cur = ST.findIndex(x => x.id === location.hash.slice(1));
     if (cur < 0) { route(true); return; }
+    if (document.querySelector('#stbody .donecard')) return;
     const st = ST[cur], k = state.done.indexOf(st.id) >= 0 ? state.done.indexOf(st.id) : state.done.length;
     const kick = document.querySelector('#stbody .kicker'); if (kick) kick.textContent = `站點 ${cur + 1}・已蓋章 ${state.done.length} / 4`;
     const mr = document.querySelector('#stbody .myrole'); if (mr && state.who) { mr.textContent = '這一站你是 '; const b = document.createElement('b'); b.textContent = ROLES[(Number(state.who.role) + k) % 4]; mr.append(b); }
@@ -652,10 +716,53 @@ async function syncGroup(force) {
   } catch (e) { /* 網路不穩時下次再試 */ }
   finally { syncing = false; }
 }
+function renderDone(s, pick, think) {
+  const left = ST.filter(x => !state.done.includes(x.id)), all = !left.length;
+  $('#stbody').innerHTML = `<div class="wrap"><div class="donecard">
+    <div class="donehead"><div class="bigstamp">蓋章<br>完成</div><div><div class="kicker">第 ${state.done.length} 枚印章</div><h1 style="margin:4px 0 0">《${s.name}》</h1></div></div>
+    <div class="prog" aria-label="目前進度">${ST.map((x, i) => `<span class="${state.done.includes(x.id) ? 'on' : ''}" title="${x.name}">${state.done.includes(x.id) ? '✓' : i + 1}</span>`).join('')}</div>
+    <div class="card"><h3>你們的答案</h3><p class="small" style="margin-bottom:4px">任務 1 選了</p><div class="mine" id="d-pick"></div><p class="small" style="margin:12px 0 4px">任務 3 的想法</p><div class="mine" id="d-think"></div></div>
+    <div class="card"><h3>楊英風的用意</h3><div class="expert">${s.expert}</div>
+      <p style="margin-top:14px"><b>對照看看：</b>你們的想法和楊英風的用意，有哪裡一樣、哪裡不同？請發言人用一句話說給組員聽。</p></div>
+    <div class="stack-btn">
+      ${all ? '<a class="btn go" href="#wall">四站都完成了！看我的探勘護照</a>' : left.map((x, i) => `<a class="btn${i ? ' ghost' : ''}" href="#${x.id}">前往《${x.name}》</a>`).join('')}
+      <a class="btn ghost" href="#home">回任務總部看地圖</a>
+    </div></div></div>`;
+  $('#d-pick').textContent = pick; $('#d-think').textContent = think;
+  window.scrollTo(0, 0);
+}
+function testVals(prefix, ids) { return ids.map(k => $('#' + prefix + '-' + k).value.trim()); }
+async function sendTest(phase) {
+  const isPre = phase === 'pre', ids = isPre ? ['a', 'b', 'c'] : ['a', 'b', 'c', 'r1', 'r2'];
+  const v = testVals(phase, ids), msg = $('#' + phase + '-msg'), btn = $('#' + phase + '-send');
+  if (!state.who) { msg.textContent = '請先完成探勘員報到。'; return; }
+  if (v.some(x => x.length < 4)) { msg.textContent = '每一題都寫一句話再送出（至少 4 個字）。'; return; }
+  btn.disabled = true; msg.textContent = '送出中…';
+  try {
+    await post({type: 'test', phase, work: isPre ? '風調雨順' : '龍嘯太虛', cls: state.who.cls, seat: state.who.seat, group: state.who.group, a: v[0], b: v[1], c: v[2], r1: v[3] || '', r2: v[4] || ''});
+    state[phase] = true; save();
+    ids.forEach(k => { try { sessionStorage.removeItem('draft-' + phase + '-' + k); } catch (e) {} });
+    if (isPre) { toast('送出成功，出發探勘吧！'); location.hash = 'home'; }
+    else { toast('送出成功，辛苦了！'); renderWall(); }
+  } catch (err) { msg.textContent = err.message === 'noapi' ? '老師還沒設定後台，暫時無法送出。' : '送出失敗，可能是網路不穩。內容還在，請再按一次。'; }
+  finally { btn.disabled = false; }
+}
+/* 作答草稿：重新整理也不會不見 */
+function keepDraft(el, key) {
+  try { const v = sessionStorage.getItem(key); if (v && !el.value) el.value = v; } catch (e) {}
+  el.addEventListener('input', () => { try { sessionStorage.setItem(key, el.value); } catch (e) {} });
+}
+['a', 'b', 'c'].forEach(k => keepDraft($('#pre-' + k), 'draft-pre-' + k));
+['a', 'b', 'c', 'r1', 'r2'].forEach(k => keepDraft($('#post-' + k), 'draft-post-' + k));
+$('#preform').addEventListener('submit', e => { e.preventDefault(); sendTest('pre'); });
+$('#postform').addEventListener('submit', e => { e.preventDefault(); sendTest('post'); });
 function renderWall() {
   $('#stamps').innerHTML = ST.map(s => `<div class="stamp${state.done.includes(s.id) ? ' done' : ''}">${s.name}</div>`).join('');
   const all = ST.every(s => state.done.includes(s.id));
   $('#cert').classList.toggle('on', all);
+  $('#postform').hidden = !all || !!state.post;
+  $('#post-lock').hidden = all && !state.post;
+  $('#post-lock-msg').textContent = state.post ? '你已經完成最後的小測驗與反思，謝謝！' : `集滿四枚印章後，這裡會打開最後的小測驗。（目前 ${state.done.length} / 4）`;
   $('#certwho').textContent = state.who ? `${state.who.cls} 班 ${state.who.seat} 號・${state.who.group}` : '';
 }
 function route(keepScroll) {
@@ -679,9 +786,9 @@ $('#ckform').addEventListener('submit', e => {
   const digits = v => { const t = v.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/\s/g, ''); return (t.match(/\d+/g) || []).join('') || t; };
   state.who = {cls: digits($('#ck-class').value), seat: digits($('#ck-seat').value), group: $('#ck-group').value, role: $('#ck-role').value};
   if (!state.who.cls || !state.who.seat) { toast('請填寫班級和座號'); return; }
-  if (!prevWho || prevWho.cls !== state.who.cls || prevWho.group !== state.who.group || prevWho.seat !== state.who.seat) state.done = [];
+  if (!prevWho || prevWho.cls !== state.who.cls || prevWho.group !== state.who.group || prevWho.seat !== state.who.seat) { state.done = []; state.pre = false; state.post = false; }
   state.at = Date.now();
-  save(); toast('報到完成，出發吧！'); location.hash = 'home';
+  save(); toast('報到完成！'); location.hash = state.pre ? 'home' : 'pretest';
   syncGroup(true);
   if (LINKS.api) post({type: 'checkin', cls: state.who.cls, seat: state.who.seat, group: state.who.group, role: ROLES[Number(state.who.role)]}).catch(() => {});
 });
